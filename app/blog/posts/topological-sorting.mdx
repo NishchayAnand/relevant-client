@@ -43,13 +43,44 @@ vertices that become ready as their dependencies are satisfied.
 
 #### Time Complexity 
 
+1. **Calculate indegree of every vertex**: The graph has `V` nodes and `E` edges, 
+and traversal touches both sets sequentially. Hence, it takes `O(V + E)`.
+
+2. **Initialize the queue**: We iterate through all vertices exactly once to identify 
+vertices with indegree `0`. This takes `O(V)`.
+
+3. **Perform BFS**: Every vertex is added to the queue at most once and removed from the 
+queue exactly once (if it gets processed). Whenever we process a vertex, we iterate through 
+its adjacent vertices. Since we process every vertex at most once, every directed edge is 
+visited exactly once. Therefore, it takes `O(V + E)`.
+
+Combining all three operations, the overall time complexity is `O(V + E)`.
+
 #### Space Complexity 
+
+1. **Indegree array**: We maintain an array to store the indegree of every vertex. Since 
+we have `(V)` vertices, the array requires `O(V)`.
+
+2. **Queue**: In the worst case, all vertices can have an indegree of zero and be inserted 
+into the queue. This takes `O(V)`.
+
+3. **Result array**: We maintain an array to store the topological ordering. Since every 
+vertex appears exactly once, it takes `O(V)`.
+
+Combining all three, the overall space complexity is `O(V)`.
 
 ---
 
 ### DFS-Based Approach
 
+Use recursion to explore all unvisited neighbouring vertices of the current node. 
+Once all its neighbours have been explored, push the current node onto a stack.
+
+Finally, pop the elements from the stack to obtain the topological ordering.
+
 #### Implementation
+
+<DfsTopologicalSortVisualizer />
 
 #### Time Complexity 
 

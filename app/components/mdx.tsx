@@ -99,6 +99,7 @@ import EdgeListScanVisualizer from './edge-list-scan-visualizer';
 import DijkstraCodeVisualizer from './dijkstra-code-visualizer';
 import TopologicalSortBFSVisualizer from './topological-sort-bfs-visualizer';
 import { KahnsAlgorithmVisualizer } from './kahns-algorithm-visualizer';
+import { DfsTopologicalSortVisualizer } from './dfs-topological-sort-visualizer';
 import StockOrderWorkflowVisualizer from './stock-order-workflow-visualizer';
 import ScheduleJobSequenceVisualizer from './schedule-job-sequence-visualizer';
 import AtmSystemVisualizer from './atm-system-visualizer';
@@ -456,6 +457,7 @@ let components = {
   DijkstraCodeVisualizer: DijkstraCodeVisualizer,
   TopologicalSortBFSVisualizer: TopologicalSortBFSVisualizer,
   KahnsAlgorithmVisualizer: KahnsAlgorithmVisualizer,
+  DfsTopologicalSortVisualizer: DfsTopologicalSortVisualizer,
   StockOrderWorkflowVisualizer: StockOrderWorkflowVisualizer,
   ScheduleJobSequenceVisualizer: ScheduleJobSequenceVisualizer,
   AtmSystemVisualizer: AtmSystemVisualizer,
