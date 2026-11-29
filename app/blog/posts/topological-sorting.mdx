@@ -82,9 +82,27 @@ Finally, pop the elements from the stack to obtain the topological ordering.
 
 <DfsTopologicalSortVisualizer />
 
-#### Time Complexity 
+#### Time Complexity
+
+1. **Iterating through all vertices**: We iterate through every vertex to ensure all disconnected components are 
+explored. This takes `O(V)`.
+2. **DFS traversal**: Every vertex is visited exactly once. This takes `O(V)`.
+3. **Exploring adjacent vertices**: Every directed edge is explored exactly once through the adjacency lists.
+This takes `O(E)`.
+4. **Pushing vertices onto the stack**: Every vertex is pushed exactly once. This takes `O(V)`.
+5. **Constructing the result array**: Every vertex is popped from the stack exactly once. This takes `O(V)`.
+
+Combinining all operations, the overall time complexity is `O(V+E)`.
 
 #### Space Complexity 
+
+Let's break down the space requirements:
+- **Visited array**: We maintain a boolean array to track whether each vertex has been visited. This takes `O(V)`.
+- **Recursion stack**: In the worst case, DFS can go as deep as `(V)` vertices, resulting in `(V)` recursive calls.
+- **Stack for topological ordering**: Every vertex is pushed onto the stack exactly once. This takes `O(V)`.
+- Result array: We maintain a 1-D array to store the final topological ordering. This takes `O(V)`.
+
+The overall time complexity is `O(V)`.
 
 ---
 
