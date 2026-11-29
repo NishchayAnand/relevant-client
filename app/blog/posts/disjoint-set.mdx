@@ -31,6 +31,14 @@ interconnected railway network.
 
 ### Design Rationale
 
+In our railway example, each set represents an interconnected railway network. 
+
+- Whenever a new railway connection is established between two stations belonging to different networks, we 
+merge their sets using `union()`. 
+
+- When we need to determine whether two stations belong to the same network, we compare their representatives 
+using `find()`.
+
 ---
 
 ### Implementation
