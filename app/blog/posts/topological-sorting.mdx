@@ -24,14 +24,22 @@ their dependencies.
 
 1. Process a node only when all its prerequisites have been completed.
 
-2. Every time we process a node, we satisfy one dependency for its neighbouring nodes. Once a 
-node has no remaining dependencies, it becomes eligible for processing.
+2. Every time we process a node, we satisfy one dependency for its neighbouring nodes. Once 
+a node has no remaining dependencies, it becomes eligible for processing.
 
 ---
 
 ### BFS-Based Approach: Kahn's Algorithm
 
+**Kahn's algorithm** uses the concept of **indegree (number of incoming nodes to a 
+vertex)** to identify vertices that are ready to be processed. 
+
+It then uses **BFS (Breadth-First Search)** with a queue to process these vertices and identify other 
+vertices that become ready as their dependencies are satisfied.
+
 #### Implementation
+
+<KahnsAlgorithmVisualizer />
 
 #### Time Complexity 
 
