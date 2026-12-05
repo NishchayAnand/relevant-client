@@ -14,14 +14,10 @@ villages from a power substation.
 
 The company needs to lay electrical cables connecting all villages. However, installing 
 cables between villages has a cost depending on the distance, terrain, material and 
-installation effort.
+installation effort. The objective is to connect every village to the electricity 
+network while minimizing the total cable installation cost.
 
-The objective is to connect every village to the electricity network while 
-minimizing the total cable installation cost.
-
-```
-Add visualization here
-```
+<ElectricityMstVisualizer />
 
 This is a classic Minimum Spanning Tree problem.
 
@@ -44,9 +40,6 @@ their source vertices. Therefore, an edge list is a more natural representation.
 #### Implementation 
 
 ```java
-
-import java.util.*;
-
 class Edge {
     int src;
     int dest;

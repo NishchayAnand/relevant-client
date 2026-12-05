@@ -1,0 +1,35 @@
+---
+title: 'Data Structures & Algorithms (Graphs): Customer Segmentation'
+publishedAt: '2026-04-25'
+---
+
+Imagine an e-commerce company wants to divide its customers into `k = 3` groups based on purchasing behaviour.
+
+Each customer is represented using features such as:
+
+- Number of purchases per month
+- Average order value
+- Average monthly spending
+
+Because these features use different units and ranges, the company first normalizes them. It then calculates a **dissimilarity score** between every pair of customers. A smaller score means that the customers behave similarly, while a larger score means that their purchasing patterns are different.
+
+We can model this information as a complete, undirected, weighted graph:
+
+- Every customer is a vertex.
+- Every pair of customers is connected by an edge.
+- The edge weight is their dissimilarity score.
+
+The company wants to divide the customers into three clusters so that similar customers remain together while customers in different clusters are as dissimilar as possible.
+
+More precisely, the quality of a clustering is measured by its **spacing**: the smallest dissimilarity between any two customers belonging to different clusters.
+
+The problem is therefore:
+
+> Divide the customers into three non-empty clusters while maximizing the spacing between the clusters.
+
+---
+
+### Basic Intuition
+
+To solve this problem, we can build a minimum spanning tree and remove its `k - 1` most expensive edges. Removing two edges from the MST produces three connected components, which represent the three customer clusters.
+
