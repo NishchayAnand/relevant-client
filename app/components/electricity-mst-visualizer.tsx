@@ -934,13 +934,13 @@ export default function ElectricityMstVisualizer() {
           })}
           {CABLES.map((item) => {
             const tone = toneFor(item);
-            if (tone !== "laid" && tone !== "preview") return null;
+            if (tone !== "laid") return null;
             return (
               <path
                 key={`used-${item.u}-${item.v}`}
                 d={pathD(item.points)}
                 fill="none"
-                stroke={tone === "preview" ? ROUTE : laidStroke(item)}
+                stroke={laidStroke(item)}
                 strokeWidth={3.4}
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -989,9 +989,6 @@ export default function ElectricityMstVisualizer() {
               fill = "#fff1f2";
               stroke = "#fda4af";
               text = "#be123c";
-            } else if (tone === "preview") {
-              stroke = "#c7d2fe";
-              text = ROUTE_TEXT;
             } else if (tone === "laid") {
               stroke = groupText;
               text = groupText;
