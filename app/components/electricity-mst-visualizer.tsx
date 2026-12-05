@@ -705,10 +705,12 @@ export default function ElectricityMstVisualizer() {
   }
 
   function restart() {
-    setStage("build");
+    setStage("intro");
     setChosenKeys([]);
     setFeedback(null);
     setSelected("all");
+    setZoom(1);
+    setOrigin({ x: VIEW.x, y: VIEW.y });
   }
 
   function dismissFeedback() {
@@ -1106,7 +1108,7 @@ export default function ElectricityMstVisualizer() {
             />
           ))}
         </svg>
-        {stage !== "intro" && (chosenKeys.length > 0 || stage !== "build") ? (
+        {stage !== "intro" ? (
           <button
             type="button"
             onClick={(event) => {
@@ -1115,7 +1117,7 @@ export default function ElectricityMstVisualizer() {
             }}
             className="absolute right-3 top-3 z-10 cursor-pointer rounded-full border border-neutral-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-neutral-700 shadow-sm hover:bg-neutral-50"
           >
-            {stage === "done" ? "Plan again" : "Start over"}
+            Start over
           </button>
         ) : null}
         <div
