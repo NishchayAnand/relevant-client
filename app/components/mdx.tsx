@@ -92,6 +92,7 @@ import DijkstraVisualizer from './dijkstra-visualizer';
 import DelhiShortestPathVisualizer, { BellmanFordMapVisualizer } from './delhi-shortest-path-visualizer';
 import ElectricityMstVisualizer from './electricity-mst-visualizer';
 import ComponentSetsFigure from './component-sets-figure';
+import ComponentRepresentativesFigure from './component-representatives-figure';
 import KruskalCodeVisualizer from './kruskal-code-visualizer';
 import { SpfaMapVisualizer } from './spfa-map-visualizer';
 import { DijkstraMapVisualizer } from './dijkstra-map-visualizer';
@@ -452,6 +453,7 @@ let components = {
   BellmanFordMapVisualizer: BellmanFordMapVisualizer,
   ElectricityMstVisualizer: ElectricityMstVisualizer,
   ComponentSetsFigure: ComponentSetsFigure,
+  ComponentRepresentativesFigure: ComponentRepresentativesFigure,
   KruskalCodeVisualizer: KruskalCodeVisualizer,
   SpfaMapVisualizer: SpfaMapVisualizer,
   DijkstraMapVisualizer: DijkstraMapVisualizer,

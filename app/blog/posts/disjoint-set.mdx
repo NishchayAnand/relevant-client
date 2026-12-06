@@ -42,26 +42,32 @@ data structure and how each decision helps optimize connectivity checks and comp
 ###### **<span className='text-emerald-700'>Q1. How can we represent connected components efficiently?</span>**
 
 One approach is to maintain an actual collection of vertices for every connected component. For example, if a graph 
-contains three connected components, we can represent them as `{A, B, C}`, `{D, E}` and `{F, G, H}`.
-
-<ComponentSetsFigure />
-
+contains three connected components, we can represent them as `[A, B, C]`, `[D, E]` and `[F, G, H]`.
 Although this approach works, checking whether a particular vertex belongs to a set requires searching through its 
-elements, which can take `O(N)` time in the worst case. To make this more efficient, instead of maintaining and 
-searching through individual sets, we assign a representative (root) to each set. For example, `A` can represent 
-`{A, B, C}`, `D` can represent `{D, E}` and `F` can represent `{F, G, H}`.
+elements, which can take `O(N)` time in the worst case. 
 
-Every vertex belonging to a particular set should be able to identify its representative. This allows us to 
-determine whether two vertices belong to the same connected component simply by comparing their representatives, 
-rather than searching through the entire set.
+To make this more efficient, instead of maintaining and searching through individual sets, we can use a **tree-based 
+structure** to represent each set and assign a representative (root) to it. Every vertex maintains a reference to 
+its parent, and the root of the tree acts as the representative of the entire set. For example, `A` can represent 
+`{A, B, C}`, `D` can represent `{D, E}` and `F` can represent `{F, G, H}`. 
 
-This leads us to the find() operation in DSU.
+<ComponentRepresentativesFigure />
 
-###### **<span className='text-emerald-700'>Q3. How do we efficiently maintain the relationship between vertices and their representatives?</span>**
+Every vertex belonging to a particular set should be able to identify its representative. This 
+allows us to determine whether two vertices belong to the same connected component simply by comparing their 
+representatives, rather than searching through the entire set.
+
+###### **<span className='text-emerald-700'>Q2. How do we efficiently maintain the relationship between vertices and their representatives?</span>**
+
+We maintain these relationships using a parent array, where initially every vertex is its own parent (parent[i] = i). 
+
+
 
 ---
 
 ### Implementation
+
+This leads us to the find() operation in DSU.
 
 ```java
 
@@ -69,10 +75,3 @@ This leads us to the find() operation in DSU.
 
 ---
 
-### Time Complexity Analysis
-
----
-
-### Space Complexity Analysis
-
----
