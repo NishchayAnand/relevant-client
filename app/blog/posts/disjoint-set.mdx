@@ -93,7 +93,7 @@ DSU addresses this problem using two optimizations:
 1. **Path Compression**: Update the parent of every visited vertex during a `find()` operation to point directly 
 to the root, flattening the tree and making future lookups faster.
 
-(add svg here)
+<PathCompressionFigure />
 
 2. **Union by Size/Rank**: Ensures that when two trees are merged, the smaller or shallower tree is attached under 
 the larger or deeper tree, preventing unnecessary tree growth.
