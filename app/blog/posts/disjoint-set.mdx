@@ -3,34 +3,45 @@ title: 'Data Structures & Algorithms (Graphs): Disjoint Set Union'
 publishedAt: '2026-04-21'
 ---
 
-Imagine a railway authority managing a railway network consisting of multiple train 
-stations distributed across different cities. The railway connections are progressively 
-added. 
-
-If two stations belong to different connected components, no existing railway path connects them. 
-The railway authority can establish a new direct railway connection between these stations to merge 
-the two previously independent railway networks.
-
-When we need to add a new connection between two stations, we need to check if they belong to the same 
-component or not. The simplest way is to use perform BFS or DFS and check if a path exists between the two 
-vertices. In the worst case 
-
 The most common operation when dealing with connected components in a graph is checking whether two vertices 
-are connected, i.e., whether a path exists between them. It is a costly process when performed repeatedly using 
-**BFS** or **DFS**, taking `O(V+E)` time per query in the worst case.
+are connected, i.e., whether a path exists between them. 
 
-The railway authority wants to maintain information about which stations belong to the same 
-interconnected railway network. This helps answer connectivity queries like 
-<span className='bg-indigo-200 rounded p-0.5'>"Can a passenger travel between two given stations?"</span>
+#### Example: Railway Network Connectivity
 
-**Disjoint Set Union (DSU)**, also known as **Union-Find**, is a data structure that allows us to efficiently 
-<span className='bg-indigo-200 rounded p-0.5'>check whether two vertices belong to the same connected component 
-in a graph</span> and <span className='bg-indigo-200 rounded p-0.5'>merge two disconnected components into a 
-single connected component when a new connection is established</span>.
+<span className='bg-indigo-200 rounded p-0.5'>Imagine a railway authority managing a railway network consisting 
+of multiple train stations distributed across different cities. The railway connections are progressively added, 
+and the authority wants to maintain information about which stations belong to the same interconnected railway 
+network.</span>
+
+<br/><br/>
+
+<span className='bg-indigo-200 rounded p-0.5'>As the network expands, the authority needs to answer connectivity 
+queries such as **"Can a passenger travel between two given stations?"** In other words, does a path exist between 
+the two stations, possibly through multiple intermediate stations?</span>
+
+A straightforward approach would be to use **BFS** or **DFS** to traverse the graph and determine whether 
+a path exists between the two stations. However, performing this operation repeatedly can become expensive, 
+taking `O(V + E)` time per query in the worst case.
+
+This is where **Disjoint Set Union (DSU)**, also known as **Union-Find**, becomes useful. It is a data structure 
+that efficiently maintains a representation of connected components in a graph, allowing us to:
+
+- **Check connectivity**: Determine whether two vertices belong to the same connected component.
+- **Merge components**: Combine two disconnected components into a single connected component when a new 
+connection is established.
+
+<br/>
 
 ---
 
 ### Design Rationale
+
+###### **<span className='text-emerald-700'>Q1. How do we identify which set a particular vertex belongs to?</span>**
+
+One approach would be to maintain an actual collection of vertices for every set. However, checking membership and 
+merging collections can become expensive.
+
+###### **<span className='text-emerald-700'>Q2. How do we efficiently maintain the relationship between vertices and their representatives?</span>**
 
 ---
 
