@@ -98,6 +98,7 @@ import FindOperationVisualizer from './find-operation-visualizer';
 import UnionRootsFigure from './union-roots-figure';
 import UnionOperationVisualizer from './union-operation-visualizer';
 import PathCompressionFigure from './path-compression-figure';
+import UnionBySizeFigure from './union-by-size-figure';
 import KruskalCodeVisualizer from './kruskal-code-visualizer';
 import { SpfaMapVisualizer } from './spfa-map-visualizer';
 import { DijkstraMapVisualizer } from './dijkstra-map-visualizer';
@@ -464,6 +465,7 @@ let components = {
   UnionRootsFigure: UnionRootsFigure,
   UnionOperationVisualizer: UnionOperationVisualizer,
   PathCompressionFigure: PathCompressionFigure,
+  UnionBySizeFigure: UnionBySizeFigure,
   KruskalCodeVisualizer: KruskalCodeVisualizer,
   SpfaMapVisualizer: SpfaMapVisualizer,
   DijkstraMapVisualizer: DijkstraMapVisualizer,

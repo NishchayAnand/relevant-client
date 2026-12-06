@@ -64,10 +64,7 @@ To maintain the parent-child relationships, we use a `parent` array, where `pare
 <ParentArrayFigure />
 
 To find the representative of a vertex, we use recursion to follow the parent references until we reach the root 
-of the tree. The root is identified when a vertex is its own parent (`parent[i] == i`). This process is implemented 
-using the `find()` operation below:
-
-<FindOperationVisualizer />
+of the tree.
 
 ###### **<span className='text-emerald-700'>Q3. How do we merge two different sets efficiently?</span>**
 
@@ -76,12 +73,6 @@ and `E`. Instead of individually moving every vertex from one set to another, we
 to the root of the other tree. This allows us to merge entire components without updating every individual vertex.
 
 <UnionRootsFigure />
-
-
-This is handled by the `union()` operation, which first identifies the representatives of both vertices using 
-`find()` and then connects one representative to the other. 
-
-<UnionOperationVisualizer />
 
 ###### **<span className='text-emerald-700'>Q4. How do we prevent the trees from becoming unnecessarily deep?</span>**
 
@@ -98,7 +89,7 @@ to the root, flattening the tree and making future lookups faster.
 2. **Union by Size/Rank**: Ensures that when two trees are merged, the smaller or shallower tree is attached under 
 the larger or deeper tree, preventing unnecessary tree growth.
 
-(add svg here)
+<UnionBySizeFigure />
 
 ---
 
@@ -107,7 +98,15 @@ the larger or deeper tree, preventing unnecessary tree growth.
 This leads us to the find() operation in DSU.
 
 Initially, every vertex is its own parent (`parent[i] = i`), meaning that each vertex belongs to its own independent 
-set and acts as its own representative. 
+set and acts as its own representative. The root is identified when a vertex is its own parent (`parent[i] == i`). 
+This process is implemented using the `find()` operation below:
+
+<FindOperationVisualizer />
+
+This is handled by the `union()` operation, which first identifies the representatives of both vertices using 
+`find()` and then connects one representative to the other. 
+
+<UnionOperationVisualizer />
 
 ```java
 
