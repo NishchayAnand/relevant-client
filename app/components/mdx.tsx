@@ -91,6 +91,7 @@ import CycleDetectionDFSVisualizer from './cycle-detection-dfs-visualizer';
 import DijkstraVisualizer from './dijkstra-visualizer';
 import DelhiShortestPathVisualizer, { BellmanFordMapVisualizer } from './delhi-shortest-path-visualizer';
 import ElectricityMstVisualizer from './electricity-mst-visualizer';
+import ComponentSetsFigure from './component-sets-figure';
 import KruskalCodeVisualizer from './kruskal-code-visualizer';
 import { SpfaMapVisualizer } from './spfa-map-visualizer';
 import { DijkstraMapVisualizer } from './dijkstra-map-visualizer';
@@ -450,6 +451,7 @@ let components = {
   DelhiShortestPathVisualizer: DelhiShortestPathVisualizer,
   BellmanFordMapVisualizer: BellmanFordMapVisualizer,
   ElectricityMstVisualizer: ElectricityMstVisualizer,
+  ComponentSetsFigure: ComponentSetsFigure,
   KruskalCodeVisualizer: KruskalCodeVisualizer,
   SpfaMapVisualizer: SpfaMapVisualizer,
   DijkstraMapVisualizer: DijkstraMapVisualizer,

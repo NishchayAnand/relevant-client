@@ -36,12 +36,28 @@ connection is established.
 
 ### Design Rationale
 
-###### **<span className='text-emerald-700'>Q1. How do we identify which set a particular vertex belongs to?</span>**
+To understand how DSU efficiently maintains connected components, let's explore the design decisions behind its 
+data structure and how each decision helps optimize connectivity checks and component merging.
 
-One approach would be to maintain an actual collection of vertices for every set. However, checking membership and 
-merging collections can become expensive.
+###### **<span className='text-emerald-700'>Q1. How can we represent connected components efficiently?</span>**
 
-###### **<span className='text-emerald-700'>Q2. How do we efficiently maintain the relationship between vertices and their representatives?</span>**
+One approach is to maintain an actual collection of vertices for every connected component. For example, if a graph 
+contains three connected components, we can represent them as `{A, B, C}`, `{D, E}` and `{F, G, H}`.
+
+<ComponentSetsFigure />
+
+Although this approach works, checking whether a particular vertex belongs to a set requires searching through its 
+elements, which can take `O(N)` time in the worst case. To make this more efficient, instead of maintaining and 
+searching through individual sets, we assign a representative (root) to each set. For example, `A` can represent 
+`{A, B, C}`, `D` can represent `{D, E}` and `F` can represent `{F, G, H}`.
+
+Every vertex belonging to a particular set should be able to identify its representative. This allows us to 
+determine whether two vertices belong to the same connected component simply by comparing their representatives, 
+rather than searching through the entire set.
+
+This leads us to the find() operation in DSU.
+
+###### **<span className='text-emerald-700'>Q3. How do we efficiently maintain the relationship between vertices and their representatives?</span>**
 
 ---
 
