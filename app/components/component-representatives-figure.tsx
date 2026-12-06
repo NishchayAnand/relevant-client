@@ -30,7 +30,7 @@ const GROUPS: Array<{
       { id: "B", x: 104, y: 150, labelX: 86, labelY: 154, anchor: "end" },
       { id: "C", x: 216, y: 150, labelX: 234, labelY: 154, anchor: "start" },
     ],
-    set: "{A, B, C}",
+    set: "[A, B, C]",
     root: "A",
     pill: { x: 62, width: 196 },
   },
@@ -40,7 +40,7 @@ const GROUPS: Array<{
       { id: "D", x: 450, y: 86, labelX: 450, labelY: 60, anchor: "middle", root: true },
       { id: "E", x: 450, y: 158, labelX: 468, labelY: 162, anchor: "start" },
     ],
-    set: "{D, E}",
+    set: "[D, E]",
     root: "D",
     pill: { x: 366, width: 168 },
   },
@@ -55,7 +55,7 @@ const GROUPS: Array<{
       { id: "G", x: 784, y: 86, labelX: 784, labelY: 60, anchor: "middle" },
       { id: "H", x: 720, y: 158, labelX: 738, labelY: 162, anchor: "start" },
     ],
-    set: "{F, G, H}",
+    set: "[F, G, H]",
     root: "F",
     pill: { x: 618, width: 204 },
   },
@@ -70,7 +70,7 @@ export default function ComponentRepresentativesFigure() {
         viewBox="0 0 900 248"
         className="block h-auto w-full"
         role="img"
-        aria-label="A is the root representing {A, B, C}, D represents {D, E}, and F represents {F, G, H}."
+        aria-label="A is the root representing [A, B, C], D represents [D, E], and F represents [F, G, H]."
       >
         <rect width="900" height="248" fill="#eef1f4" />
         <g fill="none" stroke="#c4c4c8" strokeWidth="8" strokeLinecap="round">

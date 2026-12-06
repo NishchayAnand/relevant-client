@@ -49,7 +49,7 @@ elements, which can take `O(N)` time in the worst case.
 To make this more efficient, instead of maintaining and searching through individual sets, we can use a **tree-based 
 structure** to represent each set and assign a representative (root) to it. Every vertex maintains a reference to 
 its parent, and the root of the tree acts as the representative of the entire set. For example, `A` can represent 
-`{A, B, C}`, `D` can represent `{D, E}` and `F` can represent `{F, G, H}`. 
+`[A, B, C]`, `D` can represent `[D, E]` and `F` can represent `[F, G, H]`. 
 
 <ComponentRepresentativesFigure />
 
@@ -59,15 +59,24 @@ representatives, rather than searching through the entire set.
 
 ###### **<span className='text-emerald-700'>Q2. How do we efficiently maintain the relationship between vertices and their representatives?</span>**
 
-We maintain these relationships using a parent array, where initially every vertex is its own parent (parent[i] = i). 
+To maintain the parent-child relationships, we use a `parent` array, where `parent[i]` stores the parent of vertex `i`.
 
+<ParentArrayFigure />
 
+To find the representative of a vertex, we use recursion to follow the parent references until we reach the root 
+of the tree. The root is identified when a vertex is its own parent (`parent[i] == i`). This process is implemented 
+using the `find()` operation below:
+
+<FindOperationVisualizer />
 
 ---
 
 ### Implementation
 
 This leads us to the find() operation in DSU.
+
+Initially, every vertex is its own parent (`parent[i] = i`), meaning that each vertex belongs to its own independent 
+set and acts as its own representative. 
 
 ```java
 

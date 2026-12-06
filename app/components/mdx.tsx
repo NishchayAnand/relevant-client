@@ -93,6 +93,8 @@ import DelhiShortestPathVisualizer, { BellmanFordMapVisualizer } from './delhi-s
 import ElectricityMstVisualizer from './electricity-mst-visualizer';
 import ComponentSetsFigure from './component-sets-figure';
 import ComponentRepresentativesFigure from './component-representatives-figure';
+import ParentArrayFigure from './parent-array-figure';
+import FindOperationVisualizer from './find-operation-visualizer';
 import KruskalCodeVisualizer from './kruskal-code-visualizer';
 import { SpfaMapVisualizer } from './spfa-map-visualizer';
 import { DijkstraMapVisualizer } from './dijkstra-map-visualizer';
@@ -454,6 +456,8 @@ let components = {
   ElectricityMstVisualizer: ElectricityMstVisualizer,
   ComponentSetsFigure: ComponentSetsFigure,
   ComponentRepresentativesFigure: ComponentRepresentativesFigure,
+  ParentArrayFigure: ParentArrayFigure,
+  FindOperationVisualizer: FindOperationVisualizer,
   KruskalCodeVisualizer: KruskalCodeVisualizer,
   SpfaMapVisualizer: SpfaMapVisualizer,
   DijkstraMapVisualizer: DijkstraMapVisualizer,
