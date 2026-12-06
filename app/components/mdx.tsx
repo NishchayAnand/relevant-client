@@ -95,6 +95,8 @@ import ComponentSetsFigure from './component-sets-figure';
 import ComponentRepresentativesFigure from './component-representatives-figure';
 import ParentArrayFigure from './parent-array-figure';
 import FindOperationVisualizer from './find-operation-visualizer';
+import UnionRootsFigure from './union-roots-figure';
+import UnionOperationVisualizer from './union-operation-visualizer';
 import KruskalCodeVisualizer from './kruskal-code-visualizer';
 import { SpfaMapVisualizer } from './spfa-map-visualizer';
 import { DijkstraMapVisualizer } from './dijkstra-map-visualizer';
@@ -458,6 +460,8 @@ let components = {
   ComponentRepresentativesFigure: ComponentRepresentativesFigure,
   ParentArrayFigure: ParentArrayFigure,
   FindOperationVisualizer: FindOperationVisualizer,
+  UnionRootsFigure: UnionRootsFigure,
+  UnionOperationVisualizer: UnionOperationVisualizer,
   KruskalCodeVisualizer: KruskalCodeVisualizer,
   SpfaMapVisualizer: SpfaMapVisualizer,
   DijkstraMapVisualizer: DijkstraMapVisualizer,
