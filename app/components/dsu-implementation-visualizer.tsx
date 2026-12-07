@@ -302,11 +302,11 @@ const FRAMES: Frame[] = (() => {
     });
   }
 
-  snap(["ctor"], "Create a DSU for A through H.", null, [], null);
+  snap(["ctor"], "Build a `DSU` covering `A` through `H` — eight vertices, each its own set.", null, [], null);
   parent = Array(N).fill(null);
-  snap(["alloc-parent"], "parent has one slot for each vertex. The loop has not filled it in yet.", null, [], null);
+  snap(["alloc-parent"], "`parent` is allocated with one slot per vertex; the loop still needs to fill it in.", null, [], null);
   size = Array(N).fill(null);
-  snap(["alloc-size"], "size has one slot for each vertex. The loop has not filled it in yet.", null, [], null);
+  snap(["alloc-size"], "`size` is allocated with one slot per vertex; the loop still needs to fill it in.", null, [], null);
 
   for (let i = 0; i < N; i++) {
     vars = { ...vars, i };
@@ -314,7 +314,7 @@ const FRAMES: Frame[] = (() => {
     size[i] = 1;
     snap(
       ["init-for", "parent-self", "size-one"],
-      `${name(i)} starts as its own set. parent[${name(i)}] is ${name(i)}, and size[${name(i)}] is 1.`,
+      `Make \`${name(i)}\` its own root: \`parent[${name(i)}] = ${name(i)}\` and \`size[${name(i)}] = 1\`.`,
       i,
       ["i"],
       { parent: i, size: i },
@@ -328,7 +328,7 @@ const FRAMES: Frame[] = (() => {
     if (previous === x) {
       snap(
         ["find-if", "find-return-root"],
-        `parent[${name(x)}] is ${name(x)}, so ${name(x)} is the root.`,
+        `\`parent[${name(x)}] = ${name(x)}\`, so \`${name(x)}\` is already a root — return it.`,
         x,
         ["x"],
         null,
@@ -337,7 +337,7 @@ const FRAMES: Frame[] = (() => {
     }
     snap(
       ["find-call"],
-      `parent[${name(x)}] is ${name(previous)}, so find continues from ${name(previous)}.`,
+      `\`${name(x)}\` is not a root; recurse with \`find(parent[${name(x)}])\` = \`find(${name(previous)})\`.`,
       x,
       ["x"],
       null,
@@ -349,44 +349,56 @@ const FRAMES: Frame[] = (() => {
     snap(
       ["find-assign"],
       moved
-        ? `Path compression sets parent[${name(x)}] = ${name(root)}.`
-        : `parent[${name(x)}] already points at ${name(root)}.`,
+        ? `Path compression: point \`${name(x)}\` straight at the root with \`parent[${name(x)}] = ${name(root)}\`.`
+        : `\`parent[${name(x)}]\` already points at the root \`${name(root)}\`; nothing to rewrite.`,
       x,
       ["x"],
       moved ? { parent: x, size: null } : null,
     );
-    snap(["find-return"], `find(${name(x)}) returns ${name(root)}.`, x, ["x"], null);
+    snap(["find-return"], `\`find(${name(x)})\` returns the root \`${name(root)}\`.`, x, ["x"], null);
     return root;
   }
 
   function union(a: number, b: number) {
     call = `union(${name(a)}, ${name(b)})`;
     vars = { i: null, x: a, y: b, rootX: null, rootY: null };
-    snap(["union-sig"], `Merge the sets containing ${name(a)} and ${name(b)}.`, null, ["x", "y"], null);
+    snap(
+      ["union-sig"],
+      `\`union(${name(a)}, ${name(b)})\` merges the two sets by linking their roots.`,
+      null,
+      ["x", "y"],
+      null,
+    );
     const rootX = find(a);
     vars = { i: null, x: a, y: b, rootX, rootY: null };
-    snap(["root-x"], `find(${name(a)}) returns ${name(rootX)}, stored in rootX.`, rootX, ["rootX"], null);
+    snap(["root-x"], `\`find(${name(a)})\` returns \`${name(rootX)}\`; save it in \`rootX\`.`, rootX, ["rootX"], null);
     const rootY = find(b);
     vars = { i: null, x: a, y: b, rootX, rootY };
-    snap(["root-y"], `find(${name(b)}) returns ${name(rootY)}, stored in rootY.`, rootY, ["rootY"], null);
+    snap(["root-y"], `\`find(${name(b)})\` returns \`${name(rootY)}\`; save it in \`rootY\`.`, rootY, ["rootY"], null);
     snap(
       ["same-if"],
       rootX === rootY
-        ? `${name(rootX)} is the root of both vertices, so they are already connected.`
-        : `${name(rootX)} and ${name(rootY)} are different roots, so the sets can be merged.`,
+        ? `Both roots are \`${name(rootX)}\` — \`${name(a)}\` and \`${name(b)}\` are already in the same set.`
+        : `Roots differ: \`rootX = ${name(rootX)}\` and \`rootY = ${name(rootY)}\`, so the two trees must be merged.`,
       null,
       ["rootX", "rootY"],
       null,
     );
     if (rootX === rootY) {
-      snap(["same-return"], "union returns without changing parent or size.", null, ["rootX", "rootY"], null);
+      snap(
+        ["same-return"],
+        "Already in one set, so `union` returns early without touching `parent` or `size`.",
+        null,
+        ["rootX", "rootY"],
+        null,
+      );
       return;
     }
     const sizeX = size![rootX] as number;
     const sizeY = size![rootY] as number;
     snap(
       ["size-if"],
-      `size[${name(rootX)}] is ${sizeX} and size[${name(rootY)}] is ${sizeY}.`,
+      `Compare tree sizes: \`size[${name(rootX)}] = ${sizeX}\` and \`size[${name(rootY)}] = ${sizeY}\`.`,
       null,
       ["rootX", "rootY"],
       null,
@@ -395,31 +407,49 @@ const FRAMES: Frame[] = (() => {
       parent![rootX] = rootY;
       snap(
         ["link-x"],
-        `${name(rootX)} is the smaller root, so parent[${name(rootX)}] = ${name(rootY)}.`,
+        `\`${name(rootX)}\`'s tree is smaller; attach it under \`${name(rootY)}\` with \`parent[${name(rootX)}] = ${name(rootY)}\`.`,
         rootX,
         ["rootX"],
         { parent: rootX, size: null },
       );
       size![rootY] = sizeY + sizeX;
-      snap(["grow-y"], `size[${name(rootY)}] becomes ${sizeY + sizeX}.`, rootY, ["rootY"], { parent: null, size: rootY });
+      snap(
+        ["grow-y"],
+        `Merged tree now has \`${sizeY + sizeX}\` vertices: \`size[${name(rootY)}] = ${sizeY + sizeX}\`.`,
+        rootY,
+        ["rootY"],
+        { parent: null, size: rootY },
+      );
       return;
     }
     parent![rootY] = rootX;
     snap(
       ["link-y"],
-      `The larger root stays ${name(rootX)}, so parent[${name(rootY)}] = ${name(rootX)}.`,
+      `\`${name(rootX)}\`'s tree is larger; attach \`${name(rootY)}\` under it with \`parent[${name(rootY)}] = ${name(rootX)}\`.`,
       rootY,
       ["rootY"],
       { parent: rootY, size: null },
     );
     size![rootX] = sizeX + sizeY;
-    snap(["grow-x"], `size[${name(rootX)}] becomes ${sizeX + sizeY}.`, rootX, ["rootX"], { parent: null, size: rootX });
+    snap(
+      ["grow-x"],
+      `Merged tree now has \`${sizeX + sizeY}\` vertices: \`size[${name(rootX)}] = ${sizeX + sizeY}\`.`,
+      rootX,
+      ["rootX"],
+      { parent: null, size: rootX },
+    );
   }
 
   function connected(a: number, b: number) {
     call = `connected(${name(a)}, ${name(b)})`;
     vars = { i: null, x: a, y: b, rootX: null, rootY: null };
-    snap(["connected-sig"], `Check whether ${name(a)} and ${name(b)} belong to the same component.`, null, ["x", "y"], null);
+    snap(
+      ["connected-sig"],
+      `\`connected(${name(a)}, ${name(b)})\` compares the roots of \`${name(a)}\` and \`${name(b)}\`.`,
+      null,
+      ["x", "y"],
+      null,
+    );
     const left = find(a);
     vars = { ...vars, x: a, y: b };
     const right = find(b);
@@ -427,8 +457,8 @@ const FRAMES: Frame[] = (() => {
     snap(
       ["connected-return"],
       left === right
-        ? `find(${name(a)}) and find(${name(b)}) both return ${name(left)}, so connected returns true.`
-        : `find(${name(a)}) returns ${name(left)} and find(${name(b)}) returns ${name(right)}, so connected returns false.`,
+        ? `Both \`find\` calls return \`${name(left)}\`, so \`connected\` returns \`true\`.`
+        : `\`find(${name(a)}) = ${name(left)}\` but \`find(${name(b)}) = ${name(right)}\` — different roots, so \`connected\` returns \`false\`.`,
       null,
       ["x", "y"],
       null,
@@ -828,36 +858,59 @@ export default function DsuImplementationVisualizer() {
             </svg>
           </div>
 
-          <div className="shrink-0 space-y-2.5 border-t border-neutral-200 bg-neutral-50/40 px-3 py-2.5">
-            <div
-              className="flex items-start gap-2 rounded-lg border px-2.5 py-1.5"
-              style={{ borderColor: TONES[kind].border, background: TONES[kind].bg }}
-              aria-live="polite"
-            >
-              <span
-                className="mt-[1px] inline-flex shrink-0 items-center rounded-md px-1.5 py-[3px] text-[9.5px] font-bold uppercase tracking-[0.08em]"
-                style={{ background: TONES[kind].badge, color: TONES[kind].badgeText }}
-              >
-                {kind}
-              </span>
-              <p className="min-w-0 flex-1 text-[12px] leading-snug" style={{ color: TONES[kind].note }}>
-                {frame.note}
-              </p>
+          <div id="dsu-state-panel" className="shrink-0 border-t border-neutral-200 px-3 py-3">
+            <div className="divide-y divide-neutral-200">
+              <div className="flex flex-col gap-1.5 pb-2.5" aria-live="polite">
+                <div className="flex items-center gap-2">
+                  <span
+                    className="text-[10.5px] font-semibold uppercase tracking-[0.1em]"
+                    style={{ color: TONES[kind].badgeText }}
+                  >
+                    {kind}
+                  </span>
+                  <span className="h-px flex-1" style={{ background: TONES[kind].border }} />
+                </div>
+                <p className="min-h-[3em] text-[13px] leading-[1.5] tracking-[0.005em] text-neutral-700 line-clamp-2">
+                  {renderNote(frame.note)}
+                </p>
+              </div>
+              <div className="py-2.5">
+                <GutterRow label="input">
+                  <InputRow call={frame.call} />
+                </GutterRow>
+              </div>
+              <div className="py-2.5">
+                <GutterRow label="variables">
+                  <StateVars vars={frame.vars} active={frame.active} parent={frame.parent} language={language} />
+                </GutterRow>
+              </div>
+              <div className="py-2.5">
+                <ArraySection
+                  label="parent"
+                  values={frame.parent}
+                  focus={frame.focus}
+                  changed={frame.changed?.parent ?? null}
+                  rootsFrom={frame.parent}
+                  showHeader
+                  showFooter
+                  highlightRoots
+                  renderValue={(v) => LABEL[v]}
+                />
+              </div>
+              <div className="py-2.5">
+                <ArraySection
+                  label="size"
+                  values={frame.size}
+                  focus={frame.focus}
+                  changed={frame.changed?.size ?? null}
+                  rootsFrom={frame.parent}
+                  showHeader={false}
+                  showFooter
+                  highlightRoots={false}
+                  renderValue={(v) => String(v)}
+                />
+              </div>
             </div>
-            <Section label="input">
-              <InputRow call={frame.call} />
-            </Section>
-            <Section label="variables">
-              <StateVars vars={frame.vars} active={frame.active} parent={frame.parent} language={language} />
-            </Section>
-            <Section label="arrays">
-              <StateArrays
-                parent={frame.parent}
-                size={frame.size}
-                focus={frame.focus}
-                changed={frame.changed ?? null}
-              />
-            </Section>
           </div>
         </div>
       </div>
@@ -938,7 +991,8 @@ function InputRow({ call }: { call: string }) {
   return (
     <div
       ref={scrollerRef}
-      className="flex gap-1 overflow-x-auto rounded-lg border border-neutral-200 bg-white px-1.5 py-1"
+      className="flex gap-0.5 overflow-x-auto [&::-webkit-scrollbar]:hidden"
+      style={{ scrollbarWidth: "none" }}
     >
       {INPUTS.map((item, index) => {
         const active = index === current;
@@ -948,12 +1002,12 @@ function InputRow({ call }: { call: string }) {
             key={item}
             ref={active ? activeRef : null}
             className={
-              "shrink-0 whitespace-nowrap rounded-md px-1.5 py-[3px] font-mono text-[11px] font-medium transition-colors " +
+              "shrink-0 whitespace-nowrap rounded px-1.5 py-[2px] font-mono text-[11px] " +
               (active
-                ? "bg-indigo-600 text-white shadow-sm"
+                ? "bg-indigo-50 font-semibold text-indigo-700"
                 : done
-                ? "bg-neutral-100 text-neutral-500"
-                : "text-neutral-400")
+                ? "text-neutral-500"
+                : "text-neutral-300")
             }
           >
             {item}
@@ -964,12 +1018,36 @@ function InputRow({ call }: { call: string }) {
   );
 }
 
-function Section({ label, children }: { label: string; children: ReactNode }) {
+function GutterRow({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div>
-      <div className="mb-1 text-[9.5px] font-semibold uppercase tracking-[0.08em] text-neutral-400">{label}</div>
+    <div className="grid grid-cols-[4.5rem_1fr] items-center gap-x-3">
+      <SectionLabel>{label}</SectionLabel>
+      <div className="min-w-0">{children}</div>
+    </div>
+  );
+}
+
+function SectionLabel({ children }: { children: ReactNode }) {
+  return (
+    <div className="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-neutral-500">
       {children}
     </div>
+  );
+}
+
+function renderNote(text: string): ReactNode {
+  const parts = text.split("`");
+  return parts.map((part, index) =>
+    index % 2 === 1 ? (
+      <code
+        key={index}
+        className="rounded-[4px] bg-neutral-100 px-1 py-[1px] font-mono text-[11.5px] font-medium text-neutral-800"
+      >
+        {part}
+      </code>
+    ) : (
+      <span key={index}>{part}</span>
+    ),
   );
 }
 
@@ -985,9 +1063,14 @@ function StateVars({
   language: Language;
 }) {
   return (
-    <div className="grid grid-cols-[3.75rem_1fr_1fr] gap-1.5 rounded-lg border border-neutral-200 bg-white p-1.5">
+    <div
+      className="grid min-w-0 items-stretch gap-1.5"
+      style={{ gridTemplateColumns: "minmax(0, 0.7fr) 1px minmax(0, 2fr) 1px minmax(0, 2fr)" }}
+    >
       <VarCell varKey="i" value={vars.i} active={active.includes("i")} parent={parent} language={language} />
+      <div className="bg-neutral-200" />
       <VarPair from="x" to="rootX" vars={vars} active={active} parent={parent} language={language} />
+      <div className="bg-neutral-200" />
       <VarPair from="y" to="rootY" vars={vars} active={active} parent={parent} language={language} />
     </div>
   );
@@ -1010,10 +1093,10 @@ function VarPair({
 }) {
   const linked = vars[to] !== null;
   return (
-    <div className="flex min-w-0 items-stretch gap-1 rounded-md bg-neutral-100 p-[3px]">
+    <div className="flex min-w-0 flex-1 items-stretch gap-1">
       <VarCell varKey={from} value={vars[from]} active={active.includes(from)} parent={parent} language={language} />
       <span
-        className="flex w-3 shrink-0 items-center justify-center text-[12px]"
+        className="flex w-2.5 shrink-0 items-center justify-center text-[11px]"
         style={{ color: linked ? "#c2410c" : "#d4d4d8" }}
         aria-hidden="true"
       >
@@ -1040,111 +1123,100 @@ function VarCell({
   const known = value !== null;
   const isRoot = known && parent?.[value] === value;
   const labelColor = active ? "#047857" : isRoot ? ROOT_TEXT : "#737373";
-  const indexColor = active ? "#10b981" : isRoot ? "#fdba74" : "#a3a3a3";
   return (
     <div
-      className="relative min-w-0 flex-1 rounded-md border px-1.5 py-1"
+      className="flex h-9 min-w-0 flex-1 items-center justify-between gap-1 rounded-md px-1.5"
       style={{
-        background: active ? "#ecfdf5" : isRoot ? "#fff7ed" : "#ffffff",
-        borderColor: active ? "#10b981" : isRoot ? "#fdba74" : "#e5e7eb",
-        boxShadow: active ? "0 0 0 2px #a7f3d0" : "none",
+        background: active ? "#ecfdf5" : isRoot ? "#fff7ed" : "transparent",
       }}
     >
-      <div
-        className="truncate font-mono text-[10px] font-semibold leading-none"
-        style={{ color: labelColor }}
-      >
+      <span className="shrink-0 font-mono text-[10px] font-medium" style={{ color: labelColor }}>
         {variableName(varKey, language)}
-      </div>
-      <div
-        className="mt-1.5 text-center text-[16px] font-bold leading-none"
+      </span>
+      <span
+        className="shrink-0 text-[14px] font-bold leading-none"
         style={{ color: !known ? "#d4d4d8" : active ? "#047857" : isRoot ? ROOT_TEXT : "#171717" }}
       >
         {known ? name(value) : "—"}
-      </div>
-      <div
-        className="mt-1 text-right font-mono text-[9.5px] font-medium leading-none"
-        style={{ color: known ? indexColor : "transparent" }}
-      >
-        {known ? value : "0"}
-      </div>
+      </span>
     </div>
   );
 }
 
-function StateArrays({
-  parent,
-  size,
+function ArraySection({
+  label,
+  values,
   focus,
   changed,
+  rootsFrom,
+  showHeader,
+  showFooter,
+  highlightRoots,
+  renderValue,
 }: {
-  parent: Array<number | null> | null;
-  size: Array<number | null> | null;
+  label: string;
+  values: Array<number | null> | null;
   focus: number | null;
-  changed: { parent: number | null; size: number | null } | null;
+  changed: number | null;
+  rootsFrom: Array<number | null> | null;
+  showHeader: boolean;
+  showFooter: boolean;
+  highlightRoots: boolean;
+  renderValue: (value: number) => string;
 }) {
-  if (!parent || !size) {
-    return (
-      <div className="rounded-lg border border-dashed border-neutral-200 bg-white px-2.5 py-2 font-mono text-[11px] text-neutral-400">
-        not created
-      </div>
-    );
-  }
-  const n = parent.length;
+  const n = LABEL.length;
+  const vals: Array<number | null> = values ?? Array<number | null>(n).fill(null);
   const gridStyle = {
-    gridTemplateColumns: `2.75rem repeat(${n}, minmax(1.7rem, 1fr))`,
+    gridTemplateColumns: `4.5rem repeat(${n}, minmax(1.7rem, 1fr))`,
   } as const;
   return (
-    <div className="rounded-lg border border-neutral-200 bg-white p-1.5">
-      <div className="grid gap-x-1 gap-y-1" style={gridStyle}>
-        <div />
-        {Array.from({ length: n }, (_, node) => {
-          const current = focus === node;
-          const rootCell = parent[node] === node;
-          return (
-            <div
-              key={`h-${node}`}
-              className="text-center text-[11px] font-semibold"
-              style={{ color: current ? "#047857" : rootCell ? ROOT_TEXT : "#525252" }}
-            >
-              {LABEL[node]}
-              <span className="ml-0.5 font-mono font-medium text-neutral-400">{node}</span>
-            </div>
-          );
-        })}
-
-        <RowLabel>parent</RowLabel>
-        {parent.map((value, node) => (
-          <ArrayCell
-            key={`p-${node}`}
-            display={value === null ? "—" : LABEL[value]}
-            unset={value === null}
-            current={focus === node}
-            wrote={changed?.parent === node}
-            rootCell={value === node}
-          />
-        ))}
-
-        <RowLabel>size</RowLabel>
-        {size.map((value, node) => (
-          <ArrayCell
-            key={`s-${node}`}
-            display={value === null ? "—" : String(value)}
-            unset={value === null}
-            current={focus === node}
-            wrote={changed?.size === node}
-            rootCell={false}
-          />
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function RowLabel({ children }: { children: ReactNode }) {
-  return (
-    <div className="flex items-center justify-end pr-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-neutral-500">
-      {children}
+    <div className="grid items-center gap-x-3 gap-y-1" style={gridStyle}>
+      {showHeader ? (
+        <>
+          <div />
+          {Array.from({ length: n }, (_, node) => {
+            const current = focus === node;
+            const rootCell = rootsFrom?.[node] === node;
+            return (
+              <div
+                key={`h-${node}`}
+                className="text-center text-[12px] font-semibold"
+                style={{ color: current ? "#047857" : rootCell ? ROOT_TEXT : "#525252" }}
+              >
+                {LABEL[node]}
+              </div>
+            );
+          })}
+        </>
+      ) : null}
+      <SectionLabel>{label}</SectionLabel>
+      {vals.map((value, node) => (
+        <ArrayCell
+          key={`c-${node}`}
+          display={value === null ? "—" : renderValue(value)}
+          unset={value === null}
+          current={focus === node}
+          wrote={changed === node}
+          rootCell={highlightRoots && value === node}
+        />
+      ))}
+      {showFooter ? (
+        <>
+          <div />
+          {Array.from({ length: n }, (_, node) => {
+            const current = focus === node;
+            return (
+              <div
+                key={`f-${node}`}
+                className="text-center font-mono text-[10px]"
+                style={{ color: current ? "#10b981" : "#a3a3a3" }}
+              >
+                {node}
+              </div>
+            );
+          })}
+        </>
+      ) : null}
     </div>
   );
 }
@@ -1164,7 +1236,7 @@ function ArrayCell({
 }) {
   return (
     <div
-      className="flex h-7 items-center justify-center rounded-md border font-mono text-[12.5px] font-bold"
+      className="flex h-9 items-center justify-center rounded-md border font-mono text-[13px] font-bold"
       style={{
         color: unset ? "#d4d4d8" : wrote ? "#4338ca" : rootCell ? ROOT_TEXT : "#171717",
         background: current ? "#ecfdf5" : wrote ? "#eef2ff" : rootCell ? "#fff7ed" : "#ffffff",
