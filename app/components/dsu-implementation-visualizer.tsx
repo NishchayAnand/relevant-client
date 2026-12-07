@@ -860,7 +860,7 @@ export default function DsuImplementationVisualizer() {
 
           <div id="dsu-state-panel" className="shrink-0 border-t border-neutral-200 px-3 py-3">
             <div className="divide-y divide-neutral-200">
-              <div className="flex flex-col gap-1.5 pb-2.5" aria-live="polite">
+              <div className="flex flex-col gap-1.5" aria-live="polite">
                 <div className="flex items-center gap-2">
                   <span
                     className="text-[10.5px] font-semibold uppercase tracking-[0.1em]"
