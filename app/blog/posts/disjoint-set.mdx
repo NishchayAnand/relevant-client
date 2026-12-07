@@ -95,26 +95,29 @@ the larger or deeper tree, preventing unnecessary tree growth.
 
 ### Implementation
 
-This leads us to the find() operation in DSU.
+We use a `parent` array to maintain the parent-child relationships between vertices and identify the 
+representative (root) of each set, and a `size` array to track the number of vertices in each connected component, 
+helping us implement Union by Size to keep the trees balanced.
 
-Initially, every vertex is its own parent (`parent[i] = i`), meaning that each vertex belongs to its own independent 
-set and acts as its own representative. The root is identified when a vertex is its own parent (`parent[i] == i`). 
-This process is implemented using the `find()` operation below:
+<Note>
+The `parent` array maintains the tree structure, while the `size` array helps determine which component should be 
+attached to the other during a union operation.
+</Note>
 
-<FindOperationVisualizer />
+Initially, every vertex is its own parent (`parent[i] = i`), meaning that each vertex belongs to its own 
+independent set and acts as its own representative. Since each set initially contains only one vertex, 
+we initialize `size[i] = 1` for every vertex.
 
-This is handled by the `union()` operation, which first identifies the representatives of both vertices using 
-`find()` and then connects one representative to the other. 
+As new connections are established and components are merged, the `parent` and `size` arrays are updated accordingly.
 
-<UnionOperationVisualizer />
-
-```java
-
-```
+<DsuImplementationVisualizer />
 
 ---
 
 ### Time Complexity Analysis
+
+Path compression makes visited vertices point directly to the root, while union by size prevents the trees from 
+becoming unnecessarily deep.
 
 ---
 
