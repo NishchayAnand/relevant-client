@@ -10,6 +10,16 @@ const N = LABEL.length;
 const FONT = "var(--font-geist-sans), ui-sans-serif, sans-serif";
 const ROOT = "#f97316";
 const ROOT_TEXT = "#c2410c";
+
+type Kind = "Setup" | "Find" | "Link" | "Union" | "Check";
+
+const TONES: Record<Kind, { badge: string; badgeText: string; bg: string; border: string; note: string }> = {
+  Setup: { badge: "#e5e7eb", badgeText: "#475569", bg: "#f8fafc", border: "#e2e8f0", note: "#334155" },
+  Find:  { badge: "#d1fae5", badgeText: "#047857", bg: "#f0fdf4", border: "#bbf7d0", note: "#166534" },
+  Link:  { badge: "#ffedd5", badgeText: "#c2410c", bg: "#fff7ed", border: "#fed7aa", note: "#9a3412" },
+  Union: { badge: "#e0e7ff", badgeText: "#4338ca", bg: "#eef2ff", border: "#c7d2fe", note: "#3730a3" },
+  Check: { badge: "#ede9fe", badgeText: "#6d28d9", bg: "#f5f3ff", border: "#ddd6fe", note: "#5b21b6" },
+};
 const SPLIT_MIN = 32;
 const SPLIT_MAX = 68;
 
@@ -541,7 +551,7 @@ function layout(parent: Array<number | null>) {
   };
 }
 
-function badge(marks: Mark[]) {
+function badge(marks: Mark[]): Kind {
   if (marks.some((mark) => mark.startsWith("find"))) return "Find";
   if (marks.some((mark) => mark === "link-x" || mark === "link-y" || mark === "grow-x" || mark === "grow-y")) return "Link";
   if (marks.some((mark) => mark === "union-sig" || mark === "root-x" || mark === "root-y" || mark === "same-if" || mark === "same-return" || mark === "size-if")) {
@@ -818,17 +828,36 @@ export default function DsuImplementationVisualizer() {
             </svg>
           </div>
 
-          <div className="shrink-0 space-y-2 border-t border-neutral-200 px-3 py-2">
-            <div className="flex items-center gap-3" aria-live="polite">
-              <span className="w-[88px] shrink-0 rounded-md bg-indigo-50 py-1 text-center text-[10.5px] font-semibold uppercase tracking-wide text-indigo-700">
+          <div className="shrink-0 space-y-2.5 border-t border-neutral-200 bg-neutral-50/40 px-3 py-2.5">
+            <div
+              className="flex items-start gap-2 rounded-lg border px-2.5 py-1.5"
+              style={{ borderColor: TONES[kind].border, background: TONES[kind].bg }}
+              aria-live="polite"
+            >
+              <span
+                className="mt-[1px] inline-flex shrink-0 items-center rounded-md px-1.5 py-[3px] text-[9.5px] font-bold uppercase tracking-[0.08em]"
+                style={{ background: TONES[kind].badge, color: TONES[kind].badgeText }}
+              >
                 {kind}
               </span>
-              <p className="min-w-0 flex-1 text-[12.5px] leading-snug text-neutral-800">{frame.note}</p>
+              <p className="min-w-0 flex-1 text-[12px] leading-snug" style={{ color: TONES[kind].note }}>
+                {frame.note}
+              </p>
             </div>
-            <InputRow call={frame.call} />
-            <StateVars vars={frame.vars} active={frame.active} parent={frame.parent} language={language} />
-            <ArrayTable label="parent" values={frame.parent} focus={frame.focus} changed={frame.changed?.parent ?? null} />
-            <ArrayTable label="size" values={frame.size} focus={frame.focus} changed={frame.changed?.size ?? null} />
+            <Section label="input">
+              <InputRow call={frame.call} />
+            </Section>
+            <Section label="variables">
+              <StateVars vars={frame.vars} active={frame.active} parent={frame.parent} language={language} />
+            </Section>
+            <Section label="arrays">
+              <StateArrays
+                parent={frame.parent}
+                size={frame.size}
+                focus={frame.focus}
+                changed={frame.changed ?? null}
+              />
+            </Section>
           </div>
         </div>
       </div>
@@ -907,26 +936,39 @@ function InputRow({ call }: { call: string }) {
   }, [call]);
 
   return (
+    <div
+      ref={scrollerRef}
+      className="flex gap-1 overflow-x-auto rounded-lg border border-neutral-200 bg-white px-1.5 py-1"
+    >
+      {INPUTS.map((item, index) => {
+        const active = index === current;
+        const done = index < current;
+        return (
+          <span
+            key={item}
+            ref={active ? activeRef : null}
+            className={
+              "shrink-0 whitespace-nowrap rounded-md px-1.5 py-[3px] font-mono text-[11px] font-medium transition-colors " +
+              (active
+                ? "bg-indigo-600 text-white shadow-sm"
+                : done
+                ? "bg-neutral-100 text-neutral-500"
+                : "text-neutral-400")
+            }
+          >
+            {item}
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+function Section({ label, children }: { label: string; children: ReactNode }) {
+  return (
     <div>
-      <div className="mb-1 font-mono text-[11px] text-neutral-500">input</div>
-      <div ref={scrollerRef} className="flex gap-1 overflow-x-auto">
-        {INPUTS.map((item, index) => {
-          const active = index === current;
-          const done = index < current;
-          return (
-            <span
-              key={item}
-              ref={active ? activeRef : null}
-              className={
-                "shrink-0 whitespace-nowrap rounded-md px-1.5 py-0.5 font-mono text-[11px] font-medium " +
-                (active ? "bg-indigo-50 text-indigo-700" : done ? "bg-neutral-100 text-neutral-500" : "bg-neutral-50 text-neutral-400")
-              }
-            >
-              {item}
-            </span>
-          );
-        })}
-      </div>
+      <div className="mb-1 text-[9.5px] font-semibold uppercase tracking-[0.08em] text-neutral-400">{label}</div>
+      {children}
     </div>
   );
 }
@@ -943,7 +985,7 @@ function StateVars({
   language: Language;
 }) {
   return (
-    <div className="grid grid-cols-[4.25rem_1fr_1fr] gap-1.5">
+    <div className="grid grid-cols-[3.75rem_1fr_1fr] gap-1.5 rounded-lg border border-neutral-200 bg-white p-1.5">
       <VarCell varKey="i" value={vars.i} active={active.includes("i")} parent={parent} language={language} />
       <VarPair from="x" to="rootX" vars={vars} active={active} parent={parent} language={language} />
       <VarPair from="y" to="rootY" vars={vars} active={active} parent={parent} language={language} />
@@ -968,7 +1010,7 @@ function VarPair({
 }) {
   const linked = vars[to] !== null;
   return (
-    <div className="flex min-w-0 items-stretch gap-1 rounded-xl bg-[#f4f5f7] p-1">
+    <div className="flex min-w-0 items-stretch gap-1 rounded-md bg-neutral-100 p-[3px]">
       <VarCell varKey={from} value={vars[from]} active={active.includes(from)} parent={parent} language={language} />
       <span
         className="flex w-3 shrink-0 items-center justify-center text-[12px]"
@@ -997,71 +1039,140 @@ function VarCell({
 }) {
   const known = value !== null;
   const isRoot = known && parent?.[value] === value;
+  const labelColor = active ? "#047857" : isRoot ? ROOT_TEXT : "#737373";
+  const indexColor = active ? "#10b981" : isRoot ? "#fdba74" : "#a3a3a3";
   return (
     <div
-      className="min-w-0 flex-1 rounded-lg border px-1 py-1"
+      className="relative min-w-0 flex-1 rounded-md border px-1.5 py-1"
       style={{
         background: active ? "#ecfdf5" : isRoot ? "#fff7ed" : "#ffffff",
         borderColor: active ? "#10b981" : isRoot ? "#fdba74" : "#e5e7eb",
         boxShadow: active ? "0 0 0 2px #a7f3d0" : "none",
       }}
     >
-      <div className="truncate text-center font-mono text-[10px] leading-none text-neutral-400">{variableName(varKey, language)}</div>
       <div
-        className="mt-1 text-center text-[15px] font-semibold leading-none"
+        className="truncate font-mono text-[10px] font-semibold leading-none"
+        style={{ color: labelColor }}
+      >
+        {variableName(varKey, language)}
+      </div>
+      <div
+        className="mt-1.5 text-center text-[16px] font-bold leading-none"
         style={{ color: !known ? "#d4d4d8" : active ? "#047857" : isRoot ? ROOT_TEXT : "#171717" }}
       >
         {known ? name(value) : "—"}
       </div>
-      <div className="mt-1 text-center font-mono text-[10px] leading-none text-neutral-400">{known ? value : "\u00a0"}</div>
+      <div
+        className="mt-1 text-right font-mono text-[9.5px] font-medium leading-none"
+        style={{ color: known ? indexColor : "transparent" }}
+      >
+        {known ? value : "0"}
+      </div>
     </div>
   );
 }
 
-function ArrayTable({
-  label,
-  values,
+function StateArrays({
+  parent,
+  size,
   focus,
   changed,
 }: {
-  label: string;
-  values: Array<number | null> | null;
+  parent: Array<number | null> | null;
+  size: Array<number | null> | null;
   focus: number | null;
-  changed: number | null;
+  changed: { parent: number | null; size: number | null } | null;
+}) {
+  if (!parent || !size) {
+    return (
+      <div className="rounded-lg border border-dashed border-neutral-200 bg-white px-2.5 py-2 font-mono text-[11px] text-neutral-400">
+        not created
+      </div>
+    );
+  }
+  const n = parent.length;
+  const gridStyle = {
+    gridTemplateColumns: `2.75rem repeat(${n}, minmax(1.7rem, 1fr))`,
+  } as const;
+  return (
+    <div className="rounded-lg border border-neutral-200 bg-white p-1.5">
+      <div className="grid gap-x-1 gap-y-1" style={gridStyle}>
+        <div />
+        {Array.from({ length: n }, (_, node) => {
+          const current = focus === node;
+          const rootCell = parent[node] === node;
+          return (
+            <div
+              key={`h-${node}`}
+              className="text-center text-[11px] font-semibold"
+              style={{ color: current ? "#047857" : rootCell ? ROOT_TEXT : "#525252" }}
+            >
+              {LABEL[node]}
+              <span className="ml-0.5 font-mono font-medium text-neutral-400">{node}</span>
+            </div>
+          );
+        })}
+
+        <RowLabel>parent</RowLabel>
+        {parent.map((value, node) => (
+          <ArrayCell
+            key={`p-${node}`}
+            display={value === null ? "—" : LABEL[value]}
+            unset={value === null}
+            current={focus === node}
+            wrote={changed?.parent === node}
+            rootCell={value === node}
+          />
+        ))}
+
+        <RowLabel>size</RowLabel>
+        {size.map((value, node) => (
+          <ArrayCell
+            key={`s-${node}`}
+            display={value === null ? "—" : String(value)}
+            unset={value === null}
+            current={focus === node}
+            wrote={changed?.size === node}
+            rootCell={false}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function RowLabel({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex items-center justify-end pr-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-neutral-500">
+      {children}
+    </div>
+  );
+}
+
+function ArrayCell({
+  display,
+  unset,
+  current,
+  wrote,
+  rootCell,
+}: {
+  display: string;
+  unset: boolean;
+  current: boolean;
+  wrote: boolean;
+  rootCell: boolean;
 }) {
   return (
-    <div>
-      <div className="mb-1 font-mono text-[11px] text-neutral-500">{label}</div>
-      {values ? (
-        <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${values.length}, minmax(1.7rem, 1fr))` }}>
-          {values.map((value, node) => {
-            const current = focus === node;
-            const wrote = changed === node;
-            const rootCell = label === "parent" && value === node;
-            return (
-              <div key={LABEL[node]} className="min-w-0">
-                <div className="text-center text-[11px] font-semibold" style={{ color: current ? "#047857" : rootCell ? ROOT_TEXT : "#171717" }}>
-                  {LABEL[node]}
-                  <span className="ml-1 font-mono font-medium text-neutral-400">{node}</span>
-                </div>
-                <div
-                  className="mt-1 flex h-8 items-center justify-center rounded-lg border font-mono text-[13px] font-bold"
-                  style={{
-                    color: value === null ? "#d4d4d8" : wrote ? "#4338ca" : rootCell ? ROOT_TEXT : "#171717",
-                    background: current ? "#ecfdf5" : wrote ? "#eef2ff" : rootCell ? "#fff7ed" : "#ffffff",
-                    borderColor: current ? "#10b981" : wrote ? "#c7d2fe" : rootCell ? "#fdba74" : "#e5e7eb",
-                    boxShadow: current ? "0 0 0 2px #a7f3d0" : "none",
-                  }}
-                >
-                  {value === null ? "—" : label === "parent" ? LABEL[value] : value}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      ) : (
-        <div className="font-mono text-[12px] text-neutral-400">not created</div>
-      )}
+    <div
+      className="flex h-7 items-center justify-center rounded-md border font-mono text-[12.5px] font-bold"
+      style={{
+        color: unset ? "#d4d4d8" : wrote ? "#4338ca" : rootCell ? ROOT_TEXT : "#171717",
+        background: current ? "#ecfdf5" : wrote ? "#eef2ff" : rootCell ? "#fff7ed" : "#ffffff",
+        borderColor: current ? "#10b981" : wrote ? "#c7d2fe" : rootCell ? "#fdba74" : "#e5e7eb",
+        boxShadow: current ? "0 0 0 2px #a7f3d0" : "none",
+      }}
+    >
+      {display}
     </div>
   );
 }
