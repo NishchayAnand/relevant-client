@@ -24,35 +24,39 @@ This is a classic **Minimum Spanning Tree** problem.
 
 ### Basic Intuition
 
-1. We need to minimize the total cost of connecting all vertices while ensuring that 
-the resulting graph remains connected and contains no cycles.
+A spanning tree containing `V` vertices always requires exactly `V - 1` edges to connect all vertices 
+without creating cycles. For example, if we have `5` villages, we need exactly `4` connections to ensure 
+that every village is reachable from every other village.
 
-2. An adjacency list is useful when we need to traverse the graph from a particular 
+Our objective is to select these `V - 1` edges in such a way that the total cost of connecting all 
+vertices is minimized. 
+
+<Note>
+An adjacency list is useful when we need to traverse the graph from a particular 
 vertex. We need to process the entire collection of edges globally, irrespective of 
 their source vertices. Therefore, an edge list is a more natural representation.
-
-3. A spanning tree containing `V` vertices always has exactly `V - 1` edges. For example, 
-if we have `5` villages, we need exactly `4` connections to connect all `5` villages 
-without forming cycles.
+</Note>
 
 ---
 
 ### Kruskal's Algorithm
 
-The fundamental idea behind Kruskal's algorithm is to connect all vertices by 
-repeatedly selecting the cheapest available edge, while ensuring that we never create 
-a cycle.
+The idea is to prioritize connections with lower weights because they contribute less to the overall cost. 
+However, we must ensure that selecting an edge does not create a cycle or introduce a redundant connection.
 
-#### Algorithm 
+To achieve this, we can sort all edges in ascending order of their weights so that the cheapest connections 
+are considered first. However, before including an edge, we need to ensure that its endpoints are not already 
+connected, as adding an edge between vertices belonging to the same connected component would create a cycle. 
 
-```java
-1. Sort all edges in ascending order of weight.
-2. Pick the cheapest available edge.
-3. Check whether its endpoints are already connected.
-4. If they are not connected, include the edge.
-5. If they are already connected, skip it because it would create a cycle.
-6. Continue until we have selected V - 1 edges.
-```
+<KruskalCycleCheckFigure />
+
+We can use **Disjoint Set Union (DSU)** to efficiently track connected components, determine whether two vertices 
+are already connected, and merge components when a new edge is selected.
+
+<Note>
+Continue selecting the cheapest valid edges until we have included exactly `V - 1` edges, ensuring that all 
+vertices are connected without forming any cycles.
+</Note>
 
 #### Implementation
 

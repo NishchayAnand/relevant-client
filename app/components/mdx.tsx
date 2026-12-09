@@ -101,6 +101,7 @@ import PathCompressionFigure from './path-compression-figure';
 import UnionBySizeFigure from './union-by-size-figure';
 import DsuImplementationVisualizer from './dsu-implementation-visualizer';
 import KruskalCodeVisualizer from './kruskal-code-visualizer';
+import KruskalCycleCheckFigure from './kruskal-cycle-check-figure';
 import { SpfaMapVisualizer } from './spfa-map-visualizer';
 import { DijkstraMapVisualizer } from './dijkstra-map-visualizer';
 import ShortestPathSubpathVisualizer, { ShortestPathSubstructureVisualizer } from './shortest-path-subpath-visualizer';
@@ -469,6 +470,7 @@ let components = {
   UnionBySizeFigure: UnionBySizeFigure,
   DsuImplementationVisualizer: DsuImplementationVisualizer,
   KruskalCodeVisualizer: KruskalCodeVisualizer,
+  KruskalCycleCheckFigure: KruskalCycleCheckFigure,
   SpfaMapVisualizer: SpfaMapVisualizer,
   DijkstraMapVisualizer: DijkstraMapVisualizer,
   ShortestPathSubpathVisualizer: ShortestPathSubpathVisualizer,
