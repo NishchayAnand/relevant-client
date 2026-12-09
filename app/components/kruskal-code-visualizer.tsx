@@ -76,36 +76,37 @@ type Step = {
   current: number | null;
   cost: number | null;
   selected: number | null;
+  mst: number[];
 };
 
 const INPUT: Edge[] = [
+  { src: 0, dest: 5, weight: 8 },
   { src: 1, dest: 2, weight: 2 },
-  { src: 5, dest: 6, weight: 2 },
+  { src: 6, dest: 10, weight: 10 },
   { src: 0, dest: 2, weight: 3 },
-  { src: 3, dest: 4, weight: 3 },
-  { src: 6, dest: 8, weight: 3 },
+  { src: 4, dest: 6, weight: 6 },
   { src: 10, dest: 9, weight: 3 },
+  { src: 0, dest: 3, weight: 9 },
   { src: 2, dest: 3, weight: 4 },
+  { src: 5, dest: 7, weight: 6 },
+  { src: 5, dest: 6, weight: 2 },
+  { src: 4, dest: 8, weight: 9 },
   { src: 6, dest: 7, weight: 4 },
+  { src: 0, dest: 1, weight: 6 },
+  { src: 3, dest: 4, weight: 3 },
+  { src: 7, dest: 10, weight: 7 },
   { src: 8, dest: 9, weight: 4 },
   { src: 0, dest: 6, weight: 5 },
-  { src: 0, dest: 1, weight: 6 },
-  { src: 5, dest: 7, weight: 6 },
-  { src: 4, dest: 6, weight: 6 },
-  { src: 7, dest: 10, weight: 7 },
-  { src: 0, dest: 5, weight: 8 },
-  { src: 0, dest: 3, weight: 9 },
-  { src: 4, dest: 8, weight: 9 },
-  { src: 6, dest: 10, weight: 10 },
+  { src: 6, dest: 8, weight: 3 },
 ];
 
 const JAVA = [
   "class Edge {",
-  "    int src;",
-  "    int dest;",
+  "    String src;",
+  "    String dest;",
   "    int weight;",
   "",
-  "    Edge(int src, int dest, int weight) {",
+  "    Edge(String src, String dest, int weight) {",
   "        this.src = src;",
   "        this.dest = dest;",
   "        this.weight = weight;",
@@ -113,45 +114,47 @@ const JAVA = [
   "}",
   "",
   "class DSU {",
-  "    int[] parent;",
-  "    int[] size;",
+  "    Map<String, String> parent;",
+  "    Map<String, Integer> size;",
   "",
-  "    DSU(int n) {",
-  "        parent = new int[n];",
-  "        size = new int[n];",
+  "    DSU(List<String> places) {",
+  "        parent = new HashMap<>();",
+  "        size = new HashMap<>();",
   "",
-  "        for (int i = 0; i < n; i++) {",
-  "            parent[i] = i;",
-  "            size[i] = 1;",
+  "        for (String place : places) {",
+  "            parent.put(place, place);",
+  "            size.put(place, 1);",
   "        }",
   "    }",
   "",
   "    // Find ultimate parent with path compression",
-  "    int find(int node) {",
-  "        if (parent[node] != node) {",
-  "            parent[node] = find(parent[node]);",
+  "    String find(String node) {",
+  "        if (!parent.get(node).equals(node)) {",
+  "            parent.put(node, find(parent.get(node)));",
   "        }",
   "",
-  "        return parent[node];",
+  "        return parent.get(node);",
   "    }",
   "",
   "    // Merge two components using union by size",
-  "    boolean union(int u, int v) {",
-  "        int rootU = find(u);",
-  "        int rootV = find(v);",
+  "    boolean union(String u, String v) {",
+  "        String rootU = find(u);",
+  "        String rootV = find(v);",
   "",
   "        // Same component: adding this edge creates a cycle",
-  "        if (rootU == rootV) {",
+  "        if (rootU.equals(rootV)) {",
   "            return false;",
   "        }",
   "",
   "        // Attach smaller component to larger component",
-  "        if (size[rootU] < size[rootV]) {",
-  "            parent[rootU] = rootV;",
-  "            size[rootV] += size[rootU];",
+  "        if (size.get(rootU) < size.get(rootV)) {",
+  "            parent.put(rootU, rootV);",
+  "            size.put(rootV,",
+  "                size.get(rootV) + size.get(rootU));",
   "        } else {",
-  "            parent[rootV] = rootU;",
-  "            size[rootU] += size[rootV];",
+  "            parent.put(rootV, rootU);",
+  "            size.put(rootU,",
+  "                size.get(rootU) + size.get(rootV));",
   "        }",
   "",
   "        return true;",
@@ -160,13 +163,16 @@ const JAVA = [
   "",
   "public class KruskalMST {",
   "",
-  "    static void findMST(int V, List<Edge> edges) {",
+  "    static void findMST(",
+  "        List<String> places,",
+  "        List<Edge> edges",
+  "    ) {",
   "",
   "        // Step 1: Sort edges by increasing weight",
   "        edges.sort(Comparator.comparingInt(e -> e.weight));",
   "",
-  "        // Step 2: Initialize DSU",
-  "        DSU dsu = new DSU(V);",
+  "        // Step 2: Each place starts as its own group",
+  "        DSU dsu = new DSU(places);",
   "",
   "        int mstCost = 0;",
   "        int edgesSelected = 0;",
@@ -184,15 +190,15 @@ const JAVA = [
   "                edgesSelected++;",
   "                mstEdges.add(edge);",
   "",
-  "                // Step 5: MST requires exactly V - 1 edges",
-  "                if (edgesSelected == V - 1) {",
+  "                // Step 5: MST needs one fewer edge than places",
+  "                if (edgesSelected == places.size() - 1) {",
   "                    break;",
   "                }",
   "            }",
   "        }",
   "",
   "        // Step 6: Check whether the graph is connected",
-  "        if (edgesSelected != V - 1) {",
+  "        if (edgesSelected != places.size() - 1) {",
   "            System.out.println(\"MST does not exist\");",
   "            return;",
   "        }",
@@ -214,30 +220,30 @@ const JAVA = [
 
 const PYTHON = [
   "class Edge:",
-  "    def __init__(self, src, dest, weight):",
+  "    def __init__(self, src: str, dest: str, weight: int):",
   "        self.src = src",
   "        self.dest = dest",
   "        self.weight = weight",
   "",
   "",
   "class DSU:",
-  "    def __init__(self, n):",
-  "        self.parent = [0] * n",
-  "        self.size = [0] * n",
+  "    def __init__(self, places: list[str]):",
+  "        self.parent = {}",
+  "        self.size = {}",
   "",
-  "        for i in range(n):",
-  "            self.parent[i] = i",
-  "            self.size[i] = 1",
+  "        for place in places:",
+  "            self.parent[place] = place",
+  "            self.size[place] = 1",
   "",
   "    # Find ultimate parent with path compression",
-  "    def find(self, node):",
+  "    def find(self, node: str) -> str:",
   "        if self.parent[node] != node:",
-  "            self.parent[node] = self.find(node)",
+  "            self.parent[node] = self.find(self.parent[node])",
   "",
   "        return self.parent[node]",
   "",
   "    # Merge two components using union by size",
-  "    def union(self, u, v):",
+  "    def union(self, u: str, v: str) -> bool:",
   "        root_u = self.find(u)",
   "        root_v = self.find(v)",
   "",
@@ -256,13 +262,13 @@ const PYTHON = [
   "        return True",
   "",
   "",
-  "def find_mst(v, edges):",
+  "def find_mst(places: list[str], edges: list[Edge]):",
   "",
   "    # Step 1: Sort edges by increasing weight",
   "    edges.sort(key=lambda edge: edge.weight)",
   "",
-  "    # Step 2: Initialize DSU",
-  "    dsu = DSU(v)",
+  "    # Step 2: Each place starts as its own group",
+  "    dsu = DSU(places)",
   "",
   "    mst_cost = 0",
   "    edges_selected = 0",
@@ -280,12 +286,12 @@ const PYTHON = [
   "            edges_selected += 1",
   "            mst_edges.append(edge)",
   "",
-  "            # Step 5: MST requires exactly V - 1 edges",
-  "            if edges_selected == v - 1:",
+  "            # Step 5: MST needs one fewer edge than places",
+  "            if edges_selected == len(places) - 1:",
   "                break",
   "",
   "    # Step 6: Check whether the graph is connected",
-  "    if edges_selected != v - 1:",
+  "    if edges_selected != len(places) - 1:",
   "        print(\"MST does not exist\")",
   "        return",
   "",
@@ -302,27 +308,27 @@ const CODE: Record<Language, string[]> = { java: JAVA, python: PYTHON };
 
 const SNIPPETS: Record<Language, Record<Mark, string[]>> = {
   java: {
-    start: ["static void findMST(int V, List<Edge> edges)"],
-    init: ["DSU dsu = new DSU(V);", "for (int i = 0; i < n; i++)", "parent[i] = i;", "size[i] = 1;"],
+    start: ["static void findMST(", "List<String> places,", "List<Edge> edges"],
+    init: ["DSU dsu = new DSU(places);", "for (String place : places)", "parent.put(place, place);", "size.put(place, 1);"],
     sort: ["edges.sort(Comparator.comparingInt(e -> e.weight));"],
     scan: ["for (Edge edge : edges)", "if (dsu.union(edge.src, edge.dest))"],
-    cycle: ["if (rootU == rootV)", "return false;"],
-    "link-right": ["parent[rootU] = rootV;", "size[rootV] += size[rootU];"],
-    "link-left": ["parent[rootV] = rootU;", "size[rootU] += size[rootV];"],
+    cycle: ["if (rootU.equals(rootV))", "return false;"],
+    "link-right": ["parent.put(rootU, rootV);", "size.put(rootV,", "size.get(rootV) + size.get(rootU)"],
+    "link-left": ["parent.put(rootV, rootU);", "size.put(rootU,", "size.get(rootU) + size.get(rootV)"],
     record: ["mstCost += edge.weight;", "edgesSelected++;", "mstEdges.add(edge);"],
-    stop: ["if (edgesSelected == V - 1)", "break;"],
+    stop: ["if (edgesSelected == places.size() - 1)", "break;"],
     print: ["System.out.println(\"Edges in MST:\");", "System.out.println(\"Minimum MST Cost: \" + mstCost);"],
   },
   python: {
-    start: ["def find_mst(v, edges):"],
-    init: ["dsu = DSU(v)", "for i in range(n):", "self.parent[i] = i", "self.size[i] = 1"],
+    start: ["def find_mst(places: list[str], edges: list[Edge]):"],
+    init: ["dsu = DSU(places)", "for place in places:", "self.parent[place] = place", "self.size[place] = 1"],
     sort: ["edges.sort(key=lambda edge: edge.weight)"],
     scan: ["for edge in edges:", "if dsu.union(edge.src, edge.dest):"],
     cycle: ["if root_u == root_v:", "return False"],
     "link-right": ["self.parent[root_u] = root_v", "self.size[root_v] += self.size[root_u]"],
     "link-left": ["self.parent[root_v] = root_u", "self.size[root_u] += self.size[root_v]"],
     record: ["mst_cost += edge.weight", "edges_selected += 1", "mst_edges.append(edge)"],
-    stop: ["if edges_selected == v - 1:", "break"],
+    stop: ["if edges_selected == len(places) - 1:", "break"],
     print: ["print(\"Edges in MST:\")", "print(\"Minimum MST Cost: \" + str(mst_cost))"],
   },
 };
@@ -362,6 +368,7 @@ const STEPS: Step[] = (() => {
   const sorted = [...inputOrder].sort((a, b) => INPUT[a].weight - INPUT[b].weight || a - b);
   let cost = 0;
   let selected = 0;
+  const taken: number[] = [];
   let dsuReady = false;
   let localsReady = false;
   const steps: Step[] = [];
@@ -394,13 +401,14 @@ const STEPS: Step[] = (() => {
       status: [...status],
       cost: localsReady ? cost : null,
       selected: localsReady ? selected : null,
+      mst: localsReady ? [...taken] : [],
     });
   }
 
   push({
     kind: "start",
     marks: ["start"],
-    caption: "`findMST` receives the cables in input order. `dsu` has not been created yet.",
+    caption: "`findMST` receives the place names and the cables. `dsu` has not been created yet.",
     progress: "Before sorting",
     order: inputOrder,
     current: null,
@@ -420,7 +428,7 @@ const STEPS: Step[] = (() => {
   push({
     kind: "init",
     marks: ["init"],
-    caption: "Each place starts alone: `parent[i] = i` and `size[i] = 1`.",
+    caption: "Each place starts alone: `parent[place] = place` and `size[place] = 1`.",
     progress: "Initialize DSU",
     order: sorted,
     current: null,
@@ -457,6 +465,7 @@ const STEPS: Step[] = (() => {
     cost += edge.weight;
     selected += 1;
     status[index] = "taken";
+    taken.push(index);
     const marks: Mark[] = ["scan", link, "record"];
     let caption = `\`${NAME[edge.src]}–${NAME[edge.dest]}\` joins two groups. \`mstCost\` is now \`${cost}\`.`;
     if (selected === N - 1) {
@@ -508,8 +517,8 @@ function colorize(text: string, language: Language): ReactNode {
   const comment = commentAt >= 0 ? text.slice(commentAt) : "";
   const keywords =
     language === "python"
-      ? /\b(class|def|if|else|for|in|return|and)\b/g
-      : /\b(class|int|void|boolean|if|else|for|new|return|static|public)\b/g;
+      ? /\b(class|def|if|else|for|in|return|and|str|int)\b/g
+      : /\b(class|int|void|boolean|if|else|for|new|return|static|public|String)\b/g;
   const parts: ReactNode[] = [];
   let last = 0;
   let match: RegExpExecArray | null;
@@ -922,6 +931,25 @@ export default function KruskalCodeVisualizer() {
                       active={previous != null && previous.cost !== snap.cost && snap.cost !== null}
                     />
                   </div>
+                </GutterRow>
+              </div>
+              <div className="py-2.5">
+                <GutterRow label={language === "java" ? "mstEdges" : "mst_edges"}>
+                  {snap.mst.length === 0 ? (
+                    <span
+                      className="flex min-h-[18px] items-center font-mono text-[11px]"
+                      style={{ color: snap.selected === null ? "#d4d4d8" : "#171717" }}
+                    >
+                      {snap.selected === null ? "—" : "[]"}
+                    </span>
+                  ) : (
+                    <EdgeRow
+                      order={snap.mst}
+                      status={snap.status}
+                      current={snap.kind === "take" ? snap.current : null}
+                      kind={snap.kind}
+                    />
+                  )}
                 </GutterRow>
               </div>
               <div className="py-2.5">

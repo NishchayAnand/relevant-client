@@ -70,9 +70,17 @@ vertices are connected without forming any cycles.
 
 ### Prim's algorithm
 
-#### Algorithm
+The idea is to start with any vertex and consider it part of the MST. We then select the minimum-weight edge 
+connecting the starting vertex to one of its neighbouring vertices and add both the edge and the newly 
+connected vertex to the MST. 
+
+Next, we consider all edges connecting vertices already included in the MST to vertices that are not yet part of it. 
+We select the edge with the minimum weight among these connections and add it to the MST along with the new vertex. 
+This process continues, gradually expanding the MST until all vertices are included.
 
 #### Implementation
+
+<PrimCodeVisualizer />
 
 #### Time Complexity 
 
