@@ -19,6 +19,18 @@ const FONT = "var(--font-geist-sans), ui-sans-serif, sans-serif";
 const PALETTE = ["#4f46e5", "#0f766e", "#c2410c", "#be123c", "#1d4ed8", "#7e22ce", "#3f6212", "#a16207", "#0e7490", "#9d174d"];
 
 const NAME = ["Substation", "Rampura", "Kheda", "Devpur", "Amli", "Sitapur", "Bhavli", "Nandgaon", "Chandod", "Vadgam", "Paldi"];
+const SHORT = ["Sub", "Ram", "Khe", "Dev", "Aml", "Sit", "Bha", "Nan", "Cha", "Vad", "Pal"];
+const ROOT = "#f97316";
+const ROOT_TEXT = "#c2410c";
+
+const TONES: Record<Kind, { badgeText: string; border: string }> = {
+  start: { badgeText: "#475569", border: "#e2e8f0" },
+  sort: { badgeText: "#4338ca", border: "#c7d2fe" },
+  init: { badgeText: "#475569", border: "#e2e8f0" },
+  take: { badgeText: "#047857", border: "#bbf7d0" },
+  cycle: { badgeText: "#be123c", border: "#fecdd3" },
+  done: { badgeText: "#6d28d9", border: "#ddd6fe" },
+};
 const POS = [
   { x: 450, y: 310 },
   { x: 210, y: 118 },
@@ -388,7 +400,7 @@ const STEPS: Step[] = (() => {
   push({
     kind: "start",
     marks: ["start"],
-    caption: "findMST receives the cable list in input order. The edges are not sorted, and dsu has not been created.",
+    caption: "`findMST` receives the cables in input order. `dsu` has not been created yet.",
     progress: "Before sorting",
     order: inputOrder,
     current: null,
@@ -397,7 +409,7 @@ const STEPS: Step[] = (() => {
   push({
     kind: "sort",
     marks: ["sort"],
-    caption: "The edges are sorted by weight, so the cheapest cable is considered first.",
+    caption: "Edges are sorted by weight, so the cheapest cable is considered first.",
     progress: "Sort the edges",
     order: sorted,
     current: null,
@@ -408,7 +420,7 @@ const STEPS: Step[] = (() => {
   push({
     kind: "init",
     marks: ["init"],
-    caption: "Each place starts as its own group. parent[i] is i, and size[i] is 1.",
+    caption: "Each place starts alone: `parent[i] = i` and `size[i] = 1`.",
     progress: "Initialize DSU",
     order: sorted,
     current: null,
@@ -423,7 +435,7 @@ const STEPS: Step[] = (() => {
       push({
         kind: "cycle",
         marks: ["scan", "cycle"],
-        caption: `${edgeName(edge)} weighs ${edge.weight}, but ${NAME[edge.src]} and ${NAME[edge.dest]} are already in one group. union returns false, so the edge is skipped.`,
+        caption: `\`${NAME[edge.src]}–${NAME[edge.dest]}\` weighs \`${edge.weight}\`, but both ends already share a group, so \`union\` returns \`false\`.`,
         progress: `Skip ${edgeName(edge)}`,
         order: sorted,
         current: index,
@@ -446,10 +458,10 @@ const STEPS: Step[] = (() => {
     selected += 1;
     status[index] = "taken";
     const marks: Mark[] = ["scan", link, "record"];
-    let caption = `${edgeName(edge)} weighs ${edge.weight} and joins two groups. It is added, and the cost is now ${cost}.`;
+    let caption = `\`${NAME[edge.src]}–${NAME[edge.dest]}\` joins two groups. \`mstCost\` is now \`${cost}\`.`;
     if (selected === N - 1) {
       marks.push("stop");
-      caption = `${edgeName(edge)} weighs ${edge.weight} and joins the last two groups. ${N - 1} edges connect ${N} places, so the loop stops. The cost is ${cost}.`;
+      caption = `\`${NAME[edge.src]}–${NAME[edge.dest]}\` joins the last two groups. \`mstCost\` is \`${cost}\`.`;
     }
     push({
       kind: "take",
@@ -465,7 +477,7 @@ const STEPS: Step[] = (() => {
   push({
     kind: "done",
     marks: ["print"],
-    caption: `The selected edges connect every place. The minimum cost is ${cost}.`,
+    caption: `Every place is connected. The minimum cost is \`${cost}\`.`,
     progress: "Print the tree",
     order: sorted,
     current: null,
@@ -709,7 +721,7 @@ export default function KruskalCodeVisualizer() {
       <div
         ref={splitRef}
         style={{ "--kruskal-split": `${split}%` } as CSSProperties}
-        className={`flex min-h-0 flex-col min-[520px]:flex-row ${fullscreen ? "flex-1" : "min-[520px]:h-[640px]"}`}
+        className={`flex min-h-0 flex-col min-[520px]:flex-row ${fullscreen ? "flex-1" : "min-[520px]:h-[720px]"}`}
       >
         <div
           ref={scrollerRef}
@@ -871,98 +883,70 @@ export default function KruskalCodeVisualizer() {
               </button>
             </div>
           </div>
-          <div className="shrink-0 space-y-3 border-t border-neutral-200 px-3 py-3">
-            <div className="flex items-center gap-3" aria-live="polite">
-              <span className="w-[88px] shrink-0 rounded-md bg-indigo-50 py-1 text-center text-[10.5px] font-semibold uppercase tracking-wide text-indigo-700">
-                {snap.kind === "cycle" ? "Skip" : snap.kind === "take" ? "Add" : snap.kind === "done" ? "Done" : snap.kind === "start" ? "Start" : snap.kind === "sort" ? "Sort" : "Setup"}
-              </span>
-              <p className="min-w-0 flex-1 text-[12.5px] leading-snug text-neutral-800">{snap.caption}</p>
-            </div>
-            <div>
-              <div className="mb-1 text-[11.5px] font-medium text-neutral-700">
-                {snap.kind === "start" ? "Edges" : "Sorted edges"}
+          <div id="kruskal-state-panel" className="shrink-0 border-t border-neutral-200 px-3 py-3">
+            <div className="divide-y divide-neutral-200">
+              <div className="flex flex-col gap-1.5" aria-live="polite">
+                <div className="flex items-center gap-2">
+                  <span
+                    className="text-[10.5px] font-semibold uppercase tracking-[0.1em]"
+                    style={{ color: TONES[snap.kind].badgeText }}
+                  >
+                    {kindLabel(snap.kind)}
+                  </span>
+                  <span className="h-px flex-1" style={{ background: TONES[snap.kind].border }} />
+                </div>
+                <p className="min-h-[3em] text-[13px] leading-[1.5] tracking-[0.005em] text-neutral-700 line-clamp-2">
+                  {renderNote(snap.caption)}
+                </p>
               </div>
-              <div className="flex gap-1 overflow-x-auto">
-                {snap.order.map((index) => {
-                  const edge = INPUT[index];
-                  const state = snap.status[index];
-                  const active = snap.current === index;
-                  return (
-                    <span
-                      key={`${edge.src}-${edge.dest}`}
-                      className={`shrink-0 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-medium ${
-                        active
-                          ? snap.kind === "cycle"
-                            ? "bg-rose-50 text-rose-700"
-                            : "bg-indigo-50 text-indigo-700"
-                          : state === "taken"
-                            ? "bg-indigo-50 text-indigo-700"
-                            : state === "skipped"
-                              ? "bg-neutral-50 text-neutral-400 line-through"
-                              : "bg-neutral-100 text-neutral-600"
-                      }`}
-                    >
-                      {NAME[edge.src]}–{NAME[edge.dest]} · {edge.weight}
-                    </span>
-                  );
-                })}
+              <div className="py-2.5">
+                <GutterRow label="edges">
+                  <EdgeRow order={snap.order} status={snap.status} current={snap.current} kind={snap.kind} />
+                </GutterRow>
               </div>
-            </div>
-            <div className="space-y-2">
-              <dl className="grid grid-cols-2 gap-x-4">
-                <div className="min-w-0">
-                  <dt className="font-mono text-[11px] text-neutral-500">{language === "java" ? "edgesSelected" : "edges_selected"}</dt>
-                  <dd className={`font-mono text-[13px] font-medium tabular-nums ${snap.selected === null ? "text-neutral-300" : previous && previous.selected !== snap.selected ? "text-indigo-700" : "text-neutral-800"}`}>
-                    {snap.selected === null ? "—" : snap.selected}
-                  </dd>
-                </div>
-                <div className="min-w-0">
-                  <dt className="font-mono text-[11px] text-neutral-500">{language === "java" ? "mstCost" : "mst_cost"}</dt>
-                  <dd className={`font-mono text-[13px] font-medium tabular-nums ${snap.cost === null ? "text-neutral-300" : previous && previous.cost !== snap.cost ? "text-indigo-700" : "text-neutral-800"}`}>
-                    {snap.cost === null ? "—" : snap.cost}
-                  </dd>
-                </div>
-              </dl>
-              <div className="rounded-md bg-neutral-50 px-2 py-1.5">
-                <div className="mb-1 font-mono text-[11px] text-neutral-500">dsu</div>
-                {snap.parent && snap.size ? (
-                <div className="overflow-x-auto">
-                <table
-                  className="border-separate border-spacing-x-0.5 border-spacing-y-0.5 font-mono text-[11px] tabular-nums"
-                  style={{ display: "table", width: "100%", maxWidth: "100%", tableLayout: "fixed" }}
-                >
-                  <colgroup>
-                    <col style={{ width: "3rem" }} />
-                  </colgroup>
-                  <tbody>
-                    {(
-                      [
-                        ["parent", snap.parent, previous?.parent ?? null],
-                        ["size", snap.size, previous?.size ?? null],
-                      ] as const
-                    ).map(([label, values, before]) => (
-                      <tr key={label}>
-                        <th className="pr-2 text-left text-[11px] font-normal text-neutral-500">{label}</th>
-                        {values.map((value, index) => {
-                          const changed = before != null && before[index] !== value;
-                          return (
-                            <td
-                              key={index}
-                              title={NAME[index]}
-                              className={`px-0.5 text-center ${changed ? "rounded bg-indigo-50 font-medium text-indigo-700" : "text-neutral-800"}`}
-                            >
-                              {value}
-                            </td>
-                          );
-                        })}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-                </div>
-                ) : (
-                  <div className="font-mono text-[12px] text-neutral-400">not defined</div>
-                )}
+              <div className="py-2.5">
+                <GutterRow label="variables">
+                  <div
+                    className="grid min-w-0 items-stretch gap-1.5"
+                    style={{ gridTemplateColumns: "minmax(0, 1fr) 1px minmax(0, 1fr)" }}
+                  >
+                    <VarCell
+                      name={language === "java" ? "edgesSelected" : "edges_selected"}
+                      value={snap.selected === null ? null : String(snap.selected)}
+                      active={previous != null && previous.selected !== snap.selected && snap.selected !== null}
+                    />
+                    <div className="bg-neutral-200" />
+                    <VarCell
+                      name={language === "java" ? "mstCost" : "mst_cost"}
+                      value={snap.cost === null ? null : String(snap.cost)}
+                      active={previous != null && previous.cost !== snap.cost && snap.cost !== null}
+                    />
+                  </div>
+                </GutterRow>
+              </div>
+              <div className="py-2.5">
+                <ArraySection
+                  label="parent"
+                  values={snap.parent}
+                  before={previous?.parent ?? null}
+                  focus={currentEdge ? [currentEdge.src, currentEdge.dest] : []}
+                  showHeader
+                  showFooter
+                  highlightRoots
+                  renderValue={(value) => SHORT[value]}
+                />
+              </div>
+              <div className="py-2.5">
+                <ArraySection
+                  label="size"
+                  values={snap.size}
+                  before={previous?.size ?? null}
+                  focus={currentEdge ? [currentEdge.src, currentEdge.dest] : []}
+                  showHeader={false}
+                  showFooter
+                  highlightRoots={false}
+                  renderValue={(value) => String(value)}
+                />
               </div>
             </div>
           </div>
@@ -1016,6 +1000,238 @@ export default function KruskalCodeVisualizer() {
           </button>
         </div>
       </div>
+    </div>
+  );
+}
+
+function kindLabel(kind: Kind) {
+  if (kind === "cycle") return "Skip";
+  if (kind === "take") return "Add";
+  if (kind === "done") return "Done";
+  if (kind === "start") return "Start";
+  if (kind === "sort") return "Sort";
+  return "Setup";
+}
+
+function renderNote(text: string): ReactNode {
+  const parts = text.split("`");
+  return parts.map((part, index) =>
+    index % 2 === 1 ? (
+      <code
+        key={index}
+        className="rounded-[4px] bg-neutral-100 px-1 py-[1px] font-mono text-[11.5px] font-medium text-neutral-800"
+      >
+        {part}
+      </code>
+    ) : (
+      <span key={index}>{part}</span>
+    ),
+  );
+}
+
+function SectionLabel({ children }: { children: ReactNode }) {
+  return (
+    <div className="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-neutral-500">
+      {children}
+    </div>
+  );
+}
+
+function GutterRow({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="grid grid-cols-[4.5rem_1fr] items-center gap-x-3">
+      <SectionLabel>{label}</SectionLabel>
+      <div className="min-w-0">{children}</div>
+    </div>
+  );
+}
+
+function EdgeRow({
+  order,
+  status,
+  current,
+  kind,
+}: {
+  order: number[];
+  status: Status[];
+  current: number | null;
+  kind: Kind;
+}) {
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const activeRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const chip = activeRef.current;
+    const scroller = scrollerRef.current;
+    if (!chip || !scroller) return;
+    const chipRect = chip.getBoundingClientRect();
+    const scrollerRect = scroller.getBoundingClientRect();
+    if (chipRect.left < scrollerRect.left) scroller.scrollLeft -= scrollerRect.left - chipRect.left + 4;
+    else if (chipRect.right > scrollerRect.right) scroller.scrollLeft += chipRect.right - scrollerRect.right + 4;
+  }, [current, order]);
+
+  return (
+    <div
+      ref={scrollerRef}
+      className="flex gap-0.5 overflow-x-auto [&::-webkit-scrollbar]:hidden"
+      style={{ scrollbarWidth: "none" }}
+    >
+      {order.map((index) => {
+        const edge = INPUT[index];
+        const state = status[index];
+        const active = current === index;
+        return (
+          <span
+            key={`${edge.src}-${edge.dest}`}
+            ref={active ? activeRef : null}
+            title={`${NAME[edge.src]}–${NAME[edge.dest]} · ${edge.weight}`}
+            className={
+              "shrink-0 whitespace-nowrap rounded px-1.5 py-[2px] font-mono text-[11px] " +
+              (active
+                ? kind === "cycle"
+                  ? "bg-rose-50 font-semibold text-rose-700"
+                  : "bg-indigo-50 font-semibold text-indigo-700"
+                : state === "taken"
+                  ? "text-indigo-700"
+                  : state === "skipped"
+                    ? "text-neutral-400 line-through"
+                    : "text-neutral-300")
+            }
+          >
+            {SHORT[edge.src]}–{SHORT[edge.dest]} · {edge.weight}
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+function VarCell({ name, value, active }: { name: string; value: string | null; active: boolean }) {
+  return (
+    <div
+      className="flex h-9 min-w-0 items-center justify-between gap-1 rounded-md px-1.5"
+      style={{ background: active ? "#ecfdf5" : "transparent" }}
+    >
+      <span className="shrink-0 truncate font-mono text-[10px] font-medium" style={{ color: active ? "#047857" : "#737373" }}>
+        {name}
+      </span>
+      <span
+        className="shrink-0 text-[14px] font-bold leading-none tabular-nums"
+        style={{ color: value === null ? "#d4d4d8" : active ? "#047857" : "#171717" }}
+      >
+        {value ?? "—"}
+      </span>
+    </div>
+  );
+}
+
+function ArraySection({
+  label,
+  values,
+  before,
+  focus,
+  showHeader,
+  showFooter,
+  highlightRoots,
+  renderValue,
+}: {
+  label: string;
+  values: number[] | null;
+  before: number[] | null;
+  focus: number[];
+  showHeader: boolean;
+  showFooter: boolean;
+  highlightRoots: boolean;
+  renderValue: (value: number) => string;
+}) {
+  const vals = values ?? Array<number | null>(N).fill(null);
+  const cellsStyle = {
+    gridTemplateColumns: `repeat(${N}, minmax(0, 1fr))`,
+    gap: "0.25rem",
+  } as const;
+  return (
+    <div className="grid grid-cols-[4.5rem_1fr] items-center gap-x-3 gap-y-1">
+      {showHeader ? (
+        <>
+          <div />
+          <div className="grid min-w-0" style={cellsStyle}>
+            {SHORT.map((labelText, node) => {
+              const current = focus.includes(node);
+              const rootCell = values?.[node] === node;
+              return (
+                <div
+                  key={`h-${node}`}
+                  title={NAME[node]}
+                  className="truncate text-center text-[10px] font-semibold"
+                  style={{ color: current ? "#047857" : rootCell ? ROOT_TEXT : "#525252" }}
+                >
+                  {labelText}
+                </div>
+              );
+            })}
+          </div>
+        </>
+      ) : null}
+      <SectionLabel>{label}</SectionLabel>
+      <div className="grid min-w-0" style={cellsStyle}>
+        {vals.map((value, node) => (
+          <ArrayCell
+            key={`c-${node}`}
+            title={NAME[node]}
+            display={value === null ? "—" : renderValue(value)}
+            unset={value === null}
+            current={focus.includes(node)}
+            wrote={before != null && value !== null && before[node] !== value}
+            rootCell={highlightRoots && value === node}
+          />
+        ))}
+      </div>
+      {showFooter ? (
+        <>
+          <div />
+          <div className="grid min-w-0" style={cellsStyle}>
+            {Array.from({ length: N }, (_, node) => (
+              <div
+                key={`f-${node}`}
+                className="text-center font-mono text-[10px]"
+                style={{ color: focus.includes(node) ? "#10b981" : "#a3a3a3" }}
+              >
+                {node}
+              </div>
+            ))}
+          </div>
+        </>
+      ) : null}
+    </div>
+  );
+}
+
+function ArrayCell({
+  title,
+  display,
+  unset,
+  current,
+  wrote,
+  rootCell,
+}: {
+  title: string;
+  display: string;
+  unset: boolean;
+  current: boolean;
+  wrote: boolean;
+  rootCell: boolean;
+}) {
+  return (
+    <div
+      title={title}
+      className="flex h-9 items-center justify-center rounded-md border font-mono text-[12px] font-bold"
+      style={{
+        color: unset ? "#d4d4d8" : wrote ? "#4338ca" : current ? "#047857" : rootCell ? ROOT_TEXT : "#171717",
+        background: wrote ? "#eef2ff" : current ? "#ecfdf5" : rootCell ? "#fff7ed" : "#ffffff",
+        borderColor: wrote ? "#c7d2fe" : current ? "#10b981" : rootCell ? "#fdba74" : "#e5e7eb",
+      }}
+    >
+      {display}
     </div>
   );
 }
