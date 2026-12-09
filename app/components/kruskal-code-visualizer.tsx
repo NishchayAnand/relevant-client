@@ -392,7 +392,7 @@ const STEPS: Step[] = (() => {
     }
   }
 
-  function push(partial: Omit<Step, "parent" | "size" | "color" | "status" | "cost" | "selected">) {
+  function push(partial: Omit<Step, "parent" | "size" | "color" | "status" | "cost" | "selected" | "mst">) {
     steps.push({
       ...partial,
       parent: dsuReady ? [...parent] : null,
