@@ -114,14 +114,30 @@ As new connections are established and components are merged, the `parent` and `
 
 ---
 
-### Time Complexity Analysis
+### Time Complexity
 
-Path compression makes visited vertices point directly to the root, while union by size prevents the trees from 
-becoming unnecessarily deep.
+To understand the time complexity of DSU, we need to analyse how much work is performed by each operation: 
+`initialization`, `find()`, and `union()`.
+
+1. **Initialization**: We iterate through all `n` vertices and initialize each vertex as its own parent 
+(`parent[i] = i`) and its size as `1` (`size[i] = 1`). Since each iteration performs constant-time operations, 
+the overall time complexity is `O(n)`.
+
+2. **Find Operation**: The `find()` operation follows the parent references of a vertex until it reaches the root, 
+which acts as the representative of its connected component. Path compression makes visited vertices point directly 
+to the root, while union by size prevents trees from becoming unnecessarily deep. Together, these optimizations 
+make the amortized time complexity `O(alpha(n))`, where `(alpha(n))` is the inverse Ackermann function, which grows 
+extremely slowly and is practically constant for realistic input sizes.
+
+3. **Union Operation**: Since the operation involves two `find()` calls, each taking `O(alpha(n))` amortized time, 
+and the remaining operations take constant time, the overall complexity is `O(alpha(n))`.
 
 ---
 
-### Space Complexity Analysis
+### Space Complexity
+
+DSU maintains two arrays, `parent[]` and `size[]`, each containing `n` elements. Since both arrays require `O(n)` 
+space, the total auxiliary space complexity is `O(n)`.
 
 ---
 
