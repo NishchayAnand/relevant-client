@@ -62,9 +62,29 @@ vertices are connected without forming any cycles.
 
 <KruskalCodeVisualizer />
 
-#### Time Complexity 
+#### Time Complexity
+
+Let's break down the time complexity by analysing each operation performed by the algorithm.
+
+1. **Sorting all edges**: Sorting E elements takes `O(E * logE)`.
+
+2. **Initializing DSU**: Both arrays contain V elements, and initializing them takes `O(V)`.
+
+3. **Processing all edges**: For every edge, we perform a `union()` operation. Since we use Path Compression 
+and Union by Size, each DSU operation takes nearly constant amortized time. Therefore, processing all E edges 
+takes `O(E * alpha(V))`.
+
+Combining all operations, the overall time complexity is `O(E*log E + V + E*alpha(V))` ~ `O(E*log E)`.
 
 #### Space Complexity
+
+Let's break down the space complexity by analysing the data structures used in our implementation.
+
+1. **Edge List**: `O(E)`.
+2. **DSU**: `O(V)`.
+3. **MST Edge List**: `O(V)`.
+
+Combining these, the overall space complexity is `O(E+V+E)` ~ `O(V+E)`.
 
 ---
 
@@ -82,9 +102,22 @@ This process continues, gradually expanding the MST until all vertices are inclu
 
 <PrimCodeVisualizer />
 
-#### Time Complexity 
+#### Time Complexity
+
+1. **Building the Adjacency List**: `O(V + E)`.
+2. **Initializing the Priority Queue and Visited Array**: `O(V)`.
+3. **Processing vertices and edges**: `O(E * log E)`.
+4. **Exploring neighbours**: `O(E)`.
+
+Combining operations, the overall time complexity is `O(V+E+E*log E)` ~ `O(E*log E)`.
 
 #### Space Complexity
+
+1. **Adjacency List**: `O(V + E)`.
+2. **Visited Array** `O(V)`.
+3. **Priority Queue** `O(E)`.
+
+Combining operations, the overall space complexity is `O(V+E+V+E)` ~ `O(V+E)`.
 
 ---
 
