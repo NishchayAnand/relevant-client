@@ -1,0 +1,54 @@
+---
+title: 'DSA - Miscellaneous'
+publishedAt: '2026-11-01'
+---
+
+---
+
+### Longest Common Prefix
+
+Write a function to find the longest common prefix string amongst an array of strings.
+If there is no common prefix, return an empty string`""`.
+
+```
+Input: strs = ["flower","flow","flight"]
+Output: "fl"
+```
+
+#### Vertical Scanning
+
+```java
+public String longestCommonPrefix(String[] strs) {
+
+    // Maximum length of prefix = length of shortest string in str.
+    // Step 1: Find the length of the shortest string in str.
+    int lngth = Integer.MAX_VALUE;
+    for (String str: strs) {
+        if (str.length() < lngth) {
+            lngth = str.length();
+        }
+    }
+
+    StringBuilder sb = new StringBuilder();
+    for(int i = 0; i < lngth; i++) {
+        char ch = strs[0].charAt(i);
+        for(String str: strs) {
+            if (str.charAt(i) != ch) {
+                return sb.toString();
+            }
+        }
+        sb.append(ch);
+    }
+
+    return sb.toString();
+
+}
+```
+
+#### Horizontal Scanning
+
+```java
+
+```
+
+---
