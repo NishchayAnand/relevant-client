@@ -1,0 +1,60 @@
+---
+title: 'Data Structures & Algorithms: Miscellaneous'
+publishedAt: '2026-11-01'
+---
+
+For online assessments (OAs) conducted by companies like American Express, 
+JP Morgan, Google, Microsoft, Amazon, and Walmart, there are several DSA problems 
+that don't necessarily fall into the standard categories of Sliding Window, 
+Binary Search, Trees, Graphs, or Dynamic Programming.
+
+These are often classified as Miscellaneous DSA problems. They test your ability to 
+identify patterns, use mathematical observations, handle edge cases, and combine 
+multiple data structures.
+
+---
+
+### [Leetcode 14: Longest Common Prefix](https://leetcode.com/problems/longest-common-prefix/description/?envType=problem-list-v2&envId=array)
+
+
+Write a function to find the longest common prefix string amongst an array of strings.
+If there is no common prefix, return an empty string `""`.
+
+```
+Input: strs = ["flower","flow","flight"]
+Output: "fl"
+```
+
+<br/>
+
+```java
+public String longestCommonPrefix(String[] strs) {
+    // A common prefix cannot be longer than the shortest string.
+    int minLen = strs[0].length();
+    for (int i = 1; i < strs.length; i++) {
+        minLen = Math.min(minLen, strs[i].length());
+    }
+
+    for (int i = 0; i < minLen; i++) {
+        char ch = strs[0].charAt(i);
+        for (int j = 1; j < strs.length; j++) {
+            if (strs[j].charAt(i) != ch) {
+                return strs[0].substring(0, i);
+            }
+        }
+    }
+
+    return strs[0].substring(0, minLen);
+}
+```
+
+- **Time Complexity**: Let the length of the shortest string be `m`. In the worst case,
+every string shares that prefix, so each of the `n` strings is compared at `m` positions.
+Hence, the overall time complexity is `O(n * m)`.
+
+- **Space Complexity**: The answer is a slice of `strs[0]`, so nothing is stored besides
+the returned string. Extra space is `O(1)`.
+
+---
+
+### 
