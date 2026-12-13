@@ -19,13 +19,23 @@ Given an unsorted integer array `nums`. Return the smallest positive integer tha
 
 ### Basic Intuition
 
+We can solve this problem by iterating through positive integers starting from `1` and checking whether each number exists in the 
+input array.
+
+The key challenge is making the existence check efficient.
+
 ---
 
 ### Brute Force Approach
 
+We can insert all elements of `nums` into a `HashSet`. This allows us to check whether a number 
+exists in approximately `O(1)` average time.
+
 #### Implementation
 
 #### Time Complexity
+
+#### Space Complexity
 
 ---
 
