@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 304" role="img" aria-label="For each positive integer from 1 to n, either it exists in nums or it is the missing element.">
+  <title>For each integer from 1 to n, either it exists in nums or it is the missing element.</title>
+  <rect width="900" height="304" fill="#eef1f4" />
+
+  <g font-family="ui-sans-serif, system-ui, sans-serif" text-anchor="middle">
+    <rect x="256" y="48" width="56" height="46" rx="11" fill="#ffffff" stroke="#c7d2fe" />
+    <text x="284" y="77" font-size="16" font-weight="700" fill="#171717">1</text>
+    <rect x="368" y="60" width="92" height="22" rx="11" fill="#ffffff" stroke="#c7d2fe" />
+    <text x="414" y="75" font-size="12" font-weight="700" fill="#4338ca">exists</text>
+    <text x="502" y="76" font-size="14" font-weight="600" fill="#737373">or</text>
+    <rect x="544" y="60" width="100" height="22" rx="11" fill="#ffffff" stroke="#fed7aa" />
+    <text x="594" y="75" font-size="12" font-weight="700" fill="#c2410c">missing</text>
+
+    <rect x="256" y="118" width="56" height="46" rx="11" fill="#ffffff" stroke="#c7d2fe" />
+    <text x="284" y="147" font-size="16" font-weight="700" fill="#171717">2</text>
+    <rect x="368" y="130" width="92" height="22" rx="11" fill="#ffffff" stroke="#c7d2fe" />
+    <text x="414" y="145" font-size="12" font-weight="700" fill="#4338ca">exists</text>
+    <text x="502" y="146" font-size="14" font-weight="600" fill="#737373">or</text>
+    <rect x="544" y="130" width="100" height="22" rx="11" fill="#ffffff" stroke="#fed7aa" />
+    <text x="594" y="145" font-size="12" font-weight="700" fill="#c2410c">missing</text>
+
+    <circle cx="284" cy="186" r="2.5" fill="#a1a1aa" />
+    <circle cx="284" cy="198" r="2.5" fill="#a1a1aa" />
+    <circle cx="284" cy="210" r="2.5" fill="#a1a1aa" />
+
+    <rect x="256" y="228" width="56" height="46" rx="11" fill="#ffffff" stroke="#c7d2fe" />
+    <text x="284" y="257" font-size="16" font-weight="700" font-style="italic" fill="#171717">n</text>
+    <rect x="368" y="240" width="92" height="22" rx="11" fill="#ffffff" stroke="#c7d2fe" />
+    <text x="414" y="255" font-size="12" font-weight="700" fill="#4338ca">exists</text>
+    <text x="502" y="256" font-size="14" font-weight="600" fill="#737373">or</text>
+    <rect x="544" y="240" width="100" height="22" rx="11" fill="#ffffff" stroke="#fed7aa" />
+    <text x="594" y="255" font-size="12" font-weight="700" fill="#c2410c">missing</text>
+  </g>
+</svg>

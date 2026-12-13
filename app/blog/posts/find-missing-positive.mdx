@@ -13,6 +13,22 @@ Given an unsorted integer array `nums`. Return the smallest positive integer tha
   />
 </div>
 
+Example 1:
+
+Input: nums = [1,2,0]
+Output: 3
+Explanation: The numbers in the range [1,2] are all in the array.
+Example 2:
+
+Input: nums = [3,4,-1,1]
+Output: 2
+Explanation: 1 is in the array but 2 is missing.
+Example 3:
+
+Input: nums = [7,8,9,11,12]
+Output: 1
+Explanation: The smallest positive integer 1 is missing.
+
 [Leetcode 41](https://leetcode.com/problems/first-missing-positive/description/?envType=problem-list-v2&envId=array)
 
 ---
@@ -37,7 +53,29 @@ exists in approximately `O(1)` average time.
 
 #### Time Complexity
 
+Let's break down the time complexity into individual steps.
+
+1. **Building the HashSet**: We iterate through all `n` elements. Each insertion into a HashSet takes `O(1)` average 
+time. Therefore, inserting all elements will take `O(n)` time.
+
+2. **Finding the Missing Positive Integer**: An array containing `n` elements can have at most `n` distinct positive 
+integers. If all numbers from `1` to `n` are present, the answer is `n + 1`, otherwise, the missing number must be 
+somewhere between `1` and `n`. Therefore, in the worst case, we check at most `n + 1` positive integers. Since each 
+lookup takes `O(1)` average time, finding the missing positive integer takes `O(n)` time.
+
+<div className="not-prose my-6 overflow-hidden rounded-2xl border border-neutral-200">
+  <img
+    src="/find-missing-positive-checks.svg"
+    alt="For each integer from 1 to n, either it exists in nums or it is the missing element."
+    className="block h-auto w-full"
+  />
+</div>
+
+Combining the two operations, the overall time complexity is `O(n)`.
+
 #### Space Complexity
+
+
 
 ---
 

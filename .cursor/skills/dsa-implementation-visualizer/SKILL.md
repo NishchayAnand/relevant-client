@@ -1,12 +1,11 @@
 ---
 name: dsa-implementation-visualizer
 description: >-
-  Build a line-by-line implementation visualizer for a data-structures or
-  algorithms blog post: Java and Python on the left, live structures on the
-  right, with play, step, a draggable split, and fullscreen. Use when adding
-  an implementation walkthrough, a code visualizer, or a step-through under a
-  post's Implementation section, in the style of the disjoint-set, Kruskal,
-  or Prim visualizers.
+  Build a pictured implementation visualizer for a data-structures or
+  algorithms blog post: Java and Python beside a tree or map, with play, step,
+  a draggable split, and fullscreen. Use for disjoint-set, Kruskal, Prim, and
+  other posts whose picture is the lesson. For a compact code-and-state player
+  like Find Missing Positive, use the dsa-simple-visualizer skill.
 ---
 
 # DSA implementation visualizer
@@ -15,7 +14,7 @@ Build a client component that walks one Java implementation and the matching Pyt
 
 `app/components/dijkstra-code-visualizer.tsx` is only the source of `LanguageMenu`. Do not copy its layout. It has no split handle, no fullscreen, and puts the note in the footer.
 
-This skill is for the implementation player. A static example figure uses the `dsa-example-svg` skill. A new empty post uses `dsa-new-post`.
+This skill is for a player whose picture is a tree or a map. A compact player with sample inputs and no picture uses the `dsa-simple-visualizer` skill. A static example figure uses the `dsa-example-svg` skill. A new empty post uses `dsa-new-post`.
 
 ## Copy the closest shell
 
