@@ -208,11 +208,12 @@ function buildFrames(input: number[], language: Language): Frame[] {
     wrote: [],
   });
 
-  const length = n;
+  const length = slots.length;
+  let cursor = 0;
   while (true) {
     temp = null;
     correctIndex = null;
-    const cursor = i ?? 0;
+    i = cursor;
     const enter = cursor < length;
     snap({
       marks: ["while"],
@@ -294,7 +295,8 @@ function buildFrames(input: number[], language: Language): Frame[] {
         });
       }
     } else {
-      i = cursor + 1;
+      cursor += 1;
+      i = cursor;
       snap({
         marks: ["advance"],
         kind: "Scan",
