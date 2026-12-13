@@ -8,7 +8,7 @@ description: >-
 
 # DSA example SVG
 
-Draw one example that teaches the problem, save it as a standalone SVG in `public/`, and embed it in the post. Match `public/find-missing-positive.svg`.
+Draw one example that teaches the problem, save it as a standalone SVG in `public/`, and embed it in the post. Use the colors, type, and cell style from `public/find-missing-positive.svg`. That post stacks three examples in one card; a new figure still shows one example, using the layout below.
 
 ## Choose the example
 

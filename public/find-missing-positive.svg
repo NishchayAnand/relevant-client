@@ -1,52 +1,76 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 188" role="img" aria-label="nums equals 3, 4, -1, 1. positives equals 1 present, 2 missing, 3 present, 4 present. The answer is 2.">
-  <title>nums = [3, 4, -1, 1]. positives = 1 present, 2 missing, 3 present, 4 present. The answer is 2.</title>
-  <rect width="900" height="188" fill="#eef1f4" />
-  <line x1="450" y1="28" x2="450" y2="160" stroke="#e4e4e7" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 370" role="img" aria-label="Three examples. nums 1, 2, 0 outputs 3. nums 3, 4, -1, 1 outputs 2. nums 7, 8, 9, 11, 12 outputs 1.">
+  <title>Example 1: nums = [1, 2, 0], output 3. Example 2: nums = [3, 4, -1, 1], output 2. Example 3: nums = [7, 8, 9, 11, 12], output 1.</title>
+  <rect width="900" height="370" fill="#eef1f4" />
+  <g stroke="#e4e4e7">
+    <line x1="48" y1="128" x2="852" y2="128" />
+    <line x1="48" y1="240" x2="852" y2="240" />
+  </g>
 
-  <text x="98" y="99" text-anchor="end" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="600" fill="#737373">nums =</text>
-  <text x="562" y="99" text-anchor="end" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="600" fill="#737373">positives =</text>
+  <g font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="600" fill="#a1a1aa">
+    <text x="48" y="40">Example 1</text>
+    <text x="48" y="152">Example 2</text>
+    <text x="48" y="264">Example 3</text>
+  </g>
+  <g font-family="ui-sans-serif, system-ui, sans-serif" text-anchor="end">
+    <text x="852" y="40" font-size="12" fill="#a1a1aa">Output <tspan font-size="14" font-weight="700" fill="#c2410c">3</tspan></text>
+    <text x="852" y="152" font-size="12" fill="#a1a1aa">Output <tspan font-size="14" font-weight="700" fill="#c2410c">2</tspan></text>
+    <text x="852" y="264" font-size="12" fill="#a1a1aa">Output <tspan font-size="14" font-weight="700" fill="#c2410c">1</tspan></text>
+  </g>
 
-  <g font-family="ui-sans-serif, system-ui, sans-serif" text-anchor="middle">
-    <rect x="110" y="70" width="56" height="46" rx="11" fill="#ffffff" stroke="#c7d2fe" />
-    <text x="138" y="99" font-size="16" font-weight="700" fill="#171717">3</text>
+  <g font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="600" text-anchor="middle">
+    <!-- Example 1: [1, 2, 0] -->
+    <g fill="#ffffff" stroke="#e4e4e7">
+      <rect x="48" y="56" width="48" height="40" rx="10" />
+      <rect x="108" y="56" width="48" height="40" rx="10" />
+      <rect x="486" y="56" width="48" height="40" rx="10" />
+      <rect x="546" y="56" width="48" height="40" rx="10" />
+    </g>
+    <rect x="168" y="56" width="48" height="40" rx="10" fill="#f4f4f5" stroke="#e4e4e7" />
+    <rect x="606" y="56" width="48" height="40" rx="10" fill="#fff7ed" stroke="#fdba74" />
+    <text x="72" y="81" fill="#171717">1</text>
+    <text x="132" y="81" fill="#171717">2</text>
+    <text x="192" y="81" fill="#a1a1aa">0</text>
+    <text x="510" y="81" fill="#4338ca">1</text>
+    <text x="570" y="81" fill="#4338ca">2</text>
+    <text x="630" y="81" fill="#c2410c">3</text>
+    <text x="630" y="114" font-size="11" fill="#c2410c">missing</text>
 
-    <rect x="190" y="70" width="56" height="46" rx="11" fill="#ffffff" stroke="#c7d2fe" />
-    <text x="218" y="99" font-size="16" font-weight="700" fill="#171717">4</text>
+    <!-- Example 2: [3, 4, -1, 1] -->
+    <g fill="#ffffff" stroke="#e4e4e7">
+      <rect x="48" y="168" width="48" height="40" rx="10" />
+      <rect x="108" y="168" width="48" height="40" rx="10" />
+      <rect x="228" y="168" width="48" height="40" rx="10" />
+      <rect x="486" y="168" width="48" height="40" rx="10" />
+      <rect x="606" y="168" width="48" height="40" rx="10" />
+      <rect x="666" y="168" width="48" height="40" rx="10" />
+    </g>
+    <rect x="168" y="168" width="48" height="40" rx="10" fill="#f4f4f5" stroke="#e4e4e7" />
+    <rect x="546" y="168" width="48" height="40" rx="10" fill="#fff7ed" stroke="#fdba74" />
+    <text x="72" y="193" fill="#171717">3</text>
+    <text x="132" y="193" fill="#171717">4</text>
+    <text x="192" y="193" fill="#a1a1aa">-1</text>
+    <text x="252" y="193" fill="#171717">1</text>
+    <text x="510" y="193" fill="#4338ca">1</text>
+    <text x="570" y="193" fill="#c2410c">2</text>
+    <text x="630" y="193" fill="#4338ca">3</text>
+    <text x="690" y="193" fill="#4338ca">4</text>
+    <text x="570" y="226" font-size="11" fill="#c2410c">missing</text>
 
-    <rect x="270" y="70" width="56" height="46" rx="11" fill="#f4f4f5" stroke="#d4d4d8" />
-    <text x="298" y="99" font-size="16" font-weight="700" fill="#a1a1aa">-1</text>
-
-    <rect x="350" y="70" width="56" height="46" rx="11" fill="#ffffff" stroke="#c7d2fe" />
-    <text x="378" y="99" font-size="16" font-weight="700" fill="#171717">1</text>
-
-    <rect x="266" y="128" width="64" height="22" rx="11" fill="#ffffff" stroke="#e4e4e7" />
-    <text x="298" y="143" font-size="12" font-weight="700" fill="#737373">ignore</text>
-
-    <rect x="574" y="70" width="56" height="46" rx="11" fill="#ffffff" stroke="#c7d2fe" />
-    <text x="602" y="99" font-size="16" font-weight="700" fill="#4338ca">1</text>
-
-    <rect x="646" y="40" width="72" height="22" rx="11" fill="#f0fdf4" stroke="#bbf7d0" />
-    <text x="682" y="55" font-size="12" font-weight="600" fill="#15803d">answer</text>
-
-    <rect x="654" y="70" width="56" height="46" rx="11" fill="#fff7ed" stroke="#fdba74" />
-    <text x="682" y="99" font-size="16" font-weight="700" fill="#c2410c">2</text>
-
-    <rect x="734" y="70" width="56" height="46" rx="11" fill="#ffffff" stroke="#c7d2fe" />
-    <text x="762" y="99" font-size="16" font-weight="700" fill="#4338ca">3</text>
-
-    <rect x="814" y="70" width="56" height="46" rx="11" fill="#ffffff" stroke="#c7d2fe" />
-    <text x="842" y="99" font-size="16" font-weight="700" fill="#4338ca">4</text>
-
-    <rect x="568" y="128" width="68" height="22" rx="11" fill="#ffffff" stroke="#c7d2fe" />
-    <text x="602" y="143" font-size="12" font-weight="700" fill="#4338ca">present</text>
-
-    <rect x="644" y="128" width="76" height="22" rx="11" fill="#ffffff" stroke="#fed7aa" />
-    <text x="682" y="143" font-size="12" font-weight="700" fill="#c2410c">missing</text>
-
-    <rect x="728" y="128" width="68" height="22" rx="11" fill="#ffffff" stroke="#c7d2fe" />
-    <text x="762" y="143" font-size="12" font-weight="700" fill="#4338ca">present</text>
-
-    <rect x="808" y="128" width="68" height="22" rx="11" fill="#ffffff" stroke="#c7d2fe" />
-    <text x="842" y="143" font-size="12" font-weight="700" fill="#4338ca">present</text>
+    <!-- Example 3: [7, 8, 9, 11, 12] -->
+    <g fill="#ffffff" stroke="#e4e4e7">
+      <rect x="48" y="280" width="48" height="40" rx="10" />
+      <rect x="108" y="280" width="48" height="40" rx="10" />
+      <rect x="168" y="280" width="48" height="40" rx="10" />
+      <rect x="228" y="280" width="48" height="40" rx="10" />
+      <rect x="288" y="280" width="48" height="40" rx="10" />
+    </g>
+    <rect x="486" y="280" width="48" height="40" rx="10" fill="#fff7ed" stroke="#fdba74" />
+    <text x="72" y="305" fill="#171717">7</text>
+    <text x="132" y="305" fill="#171717">8</text>
+    <text x="192" y="305" fill="#171717">9</text>
+    <text x="252" y="305" fill="#171717">11</text>
+    <text x="312" y="305" fill="#171717">12</text>
+    <text x="510" y="305" fill="#c2410c">1</text>
+    <text x="510" y="338" font-size="11" fill="#c2410c">missing</text>
   </g>
 </svg>
