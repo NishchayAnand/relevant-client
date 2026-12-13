@@ -1,6 +1,6 @@
 ---
 title: 'Data Structures & Algorithms: Find Missing Positive'
-publishedAt: '2026-01-08'
+publishedAt: '2026-01-18'
 ---
 
 Given an unsorted integer array `nums`. Return the smallest positive integer that is not present in `nums`.
@@ -62,21 +62,57 @@ Combining the two operations, the overall time complexity is `O(n)`.
 We use an additional HashSet to store the elements of the input array. In the worst case, all `n` elements are distinct, 
 meaning the HashSet stores `n` elements. 
 
-Considering the additional space required grows linearly with the size of the input array, the overall auxiliary space 
+Considering the additional space required grows linearly with the size of the input array, the overall space 
 complexity is `O(n)`.
 
 ---
 
 ### Key Observations
 
+If a number is between `1` and `n`, its correct index is `(number - 1)`.
+
+<div className="not-prose my-6 overflow-hidden rounded-2xl border border-neutral-200">
+  <img
+    src="/find-missing-positive-index.svg"
+    alt="For nums [3, 4, -1, 1], values in 1 to n belong at index number minus 1: 1 at 0, 3 at 2, 4 at 3. Minus 1 is out of range."
+    className="block h-auto w-full"
+  />
+</div>
+
 ---
 
 ### Optimized Approach
 
+We don't need to perform separate existence checks for each positive integer starting from `1`. Instead, we can use 
+`(number - 1)` to determine the correct index of each positive integer and place it at that position. 
+
+By doing so, we arrange the elements in their respective correct positions, making it easier to identify the 
+missing positive integer.
+
 #### Implementation
+
+<FindMissingPositivePlaceVisualizer />
 
 #### Time Complexity
 
+Let's break down the time complexity into individual steps.
+
+1. **Placing elements at their correct positions**: We iterate through the array using a while loop. If an element is not at its 
+correct index, we swap it with the element at its correct position. Although multiple swaps may happen at the same index, each 
+successful swap places at least one element at its correct position. Since there are n elements, the total number of successful 
+swaps cannot exceed `O(n)`.
+
+2. **Finding the missing positive integer**: In the worst case, we visit all n elements, making the time complexity `O(n)`.
+
+Combining both operations, the overall time complexity is `O(n)`.
+
 #### Space Complexity 
+
+We modify the input array itself to place each element at its correct index. 
+
+The algorithm does not require any additional data structure, such as a HashSet or an auxiliary array, to store the elements.
+It only use a few extra variables, such as `i`, `correctIndex`, and `temp`, to track the current position and perform swaps. 
+
+Since the number of these variables remains constant regardless of the input size, the space complexity is `O(1)`.
 
 ---
