@@ -59,7 +59,11 @@ Combining the two operations, the overall time complexity is `O(n)`.
 
 #### Space Complexity
 
+We use an additional HashSet to store the elements of the input array. In the worst case, all `n` elements are distinct, 
+meaning the HashSet stores `n` elements. 
 
+Considering the additional space required grows linearly with the size of the input array, the overall auxiliary space 
+complexity is `O(n)`.
 
 ---
 
