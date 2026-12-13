@@ -100,6 +100,7 @@ import UnionOperationVisualizer from './union-operation-visualizer';
 import PathCompressionFigure from './path-compression-figure';
 import UnionBySizeFigure from './union-by-size-figure';
 import DsuImplementationVisualizer from './dsu-implementation-visualizer';
+import FindMissingPositiveVisualizer from './find-missing-positive-visualizer';
 import KruskalCodeVisualizer from './kruskal-code-visualizer';
 import PrimCodeVisualizer from './prim-code-visualizer';
 import KruskalCycleCheckFigure from './kruskal-cycle-check-figure';
@@ -470,6 +471,7 @@ let components = {
   PathCompressionFigure: PathCompressionFigure,
   UnionBySizeFigure: UnionBySizeFigure,
   DsuImplementationVisualizer: DsuImplementationVisualizer,
+  FindMissingPositiveVisualizer: FindMissingPositiveVisualizer,
   KruskalCodeVisualizer: KruskalCodeVisualizer,
   PrimCodeVisualizer: PrimCodeVisualizer,
   KruskalCycleCheckFigure: KruskalCycleCheckFigure,

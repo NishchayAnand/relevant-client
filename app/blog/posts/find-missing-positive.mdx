@@ -33,26 +33,7 @@ exists in approximately `O(1)` average time.
 
 #### Implementation
 
-```java
-public int findMissingPositive(int[] nums) {
-
-  // Step 1: Insert all elements of nums into a hashSet.
-  Set<Integer> set = new HashSet<>();
-  for (int num : nums) {
-    set.add(num);
-  }
-
-  // Step 2: Iterate on positive integers starting from 1, and
-  // check whether the current number exists in the HashSet or not
-  int missing = 1;
-  while (set.contains(missing)) {
-    missing++;
-  }
-
-  return missing;
-
-}
-```
+<FindMissingPositiveVisualizer />
 
 #### Time Complexity
 
