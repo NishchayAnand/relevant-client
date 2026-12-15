@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { Minus, Plus } from "lucide-react";
+import { Minus, Plus, RotateCcw } from "lucide-react";
 
 const HEIGHTS = [
   [1, 2, 2, 3, 5],
@@ -219,7 +219,7 @@ function addBox(
       stroke,
       strokeWidth,
       opacity,
-      cell: quad.top ? options?.cell : undefined,
+      cell: options?.cell,
       label: quad.top ? options?.label : undefined,
       labelFill: palette.text,
     });
@@ -270,13 +270,29 @@ type Drag = {
 export default function PacificAtlanticWaterFlow() {
   const MIN_ZOOM = 0.7;
   const MAX_ZOOM = 1.8;
-  const [yaw, setYaw] = useState(-Math.PI / 4);
-  const [pitch, setPitch] = useState(0.72);
+  const INITIAL_YAW = -Math.PI / 4;
+  const INITIAL_PITCH = 0.72;
+  const [yaw, setYaw] = useState(INITIAL_YAW);
+  const [pitch, setPitch] = useState(INITIAL_PITCH);
   const [zoom, setZoom] = useState(1);
   const [selected, setSelected] = useState<[number, number] | null>(null);
   const [dragging, setDragging] = useState(false);
   const drag = useRef<Drag | null>(null);
-  const suppressClick = useRef(false);
+
+  function selectCell(row: number, col: number) {
+    setSelected((current) => (current && current[0] === row && current[1] === col ? null : [row, col]));
+  }
+
+  function cellAt(x: number, y: number): [number, number] | null {
+    for (const element of document.elementsFromPoint(x, y)) {
+      if (!(element instanceof Element)) continue;
+      const row = element.getAttribute("data-row");
+      const col = element.getAttribute("data-col");
+      if (row == null || col == null || row === "" || col === "") continue;
+      return [Number(row), Number(col)];
+    }
+    return null;
+  }
 
   const flow = selected ? flowFrom(selected[0], selected[1]) : null;
 
@@ -397,17 +413,22 @@ export default function PacificAtlanticWaterFlow() {
           if (!current || current.id !== event.pointerId) return;
           const dx = event.clientX - current.x;
           const dy = event.clientY - current.y;
-          if (dx * dx + dy * dy > 9) current.moved = true;
+          if (dx * dx + dy * dy <= 9) return;
+          current.moved = true;
           setYaw(current.yaw + dx * 0.01);
           setPitch(Math.min(1.08, Math.max(0.4, current.pitch + dy * 0.006)));
         }}
         onPointerUp={(event) => {
-          suppressClick.current = drag.current?.moved ?? false;
+          const moved = drag.current?.moved ?? false;
           drag.current = null;
           setDragging(false);
           if (event.currentTarget.hasPointerCapture(event.pointerId)) {
             event.currentTarget.releasePointerCapture(event.pointerId);
           }
+          if (moved) return;
+          const cell = cellAt(event.clientX, event.clientY);
+          if (!cell) return;
+          selectCell(cell[0], cell[1]);
         }}
         onPointerCancel={() => {
           drag.current = null;
@@ -445,17 +466,6 @@ export default function PacificAtlanticWaterFlow() {
                 data-row={entry.face.cell?.[0]}
                 data-col={entry.face.cell?.[1]}
                 className={entry.face.cell ? "cursor-pointer" : undefined}
-                onClick={
-                  entry.face.cell
-                    ? () => {
-                        if (suppressClick.current) return;
-                        const [row, col] = entry.face.cell!;
-                        setSelected((current) =>
-                          current && current[0] === row && current[1] === col ? null : [row, col],
-                        );
-                      }
-                    : undefined
-                }
               />
               {entry.face.label && labelPoint ? (
                 <text
@@ -499,6 +509,19 @@ export default function PacificAtlanticWaterFlow() {
           );
         })}
       </svg>
+      <button
+        type="button"
+        aria-label="Reset"
+        onClick={() => {
+          setYaw(INITIAL_YAW);
+          setPitch(INITIAL_PITCH);
+          setZoom(1);
+          setSelected(null);
+        }}
+        className="absolute top-3 left-3 flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-neutral-200 bg-white text-neutral-700 shadow-sm hover:bg-neutral-50"
+      >
+        <RotateCcw className="h-4 w-4" strokeWidth={2.25} />
+      </button>
       <div className="absolute top-3 right-3 flex gap-1.5">
         <button
           type="button"
