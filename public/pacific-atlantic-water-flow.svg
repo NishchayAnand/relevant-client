@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 428" role="img" aria-label="Heights grid. Pacific touches the top and left. Atlantic touches the right and bottom. The cells that reach both oceans are 5 at row 0 column 4, 4 and 4 on row 1, 5 at the center, 6 and 7 on row 3, and 5 at row 4 column 0.">
+  <title>Pacific touches the top and left edges. Atlantic touches the right and bottom. Orange cells can send water to both oceans.</title>
+  <rect width="900" height="428" fill="#eef1f4" />
+
+  <g font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600" text-anchor="middle">
+    <text x="450" y="36" fill="#4338ca">Pacific</text>
+    <text x="277" y="205" fill="#4338ca" transform="rotate(-90 277 205)">Pacific</text>
+    <text x="623" y="205" fill="#c2410c" transform="rotate(90 623 205)">Atlantic</text>
+    <text x="450" y="384" fill="#c2410c">Atlantic</text>
+    <text x="450" y="412" font-size="12" font-weight="600" fill="#737373">Orange cells can reach both oceans</text>
+  </g>
+
+  <rect x="323" y="48" width="254" height="22" rx="8" fill="#eef2ff" />
+  <rect x="293" y="78" width="22" height="254" rx="8" fill="#eef2ff" />
+  <rect x="585" y="78" width="22" height="254" rx="8" fill="#fff7ed" />
+  <rect x="323" y="340" width="254" height="22" rx="8" fill="#fff7ed" />
+
+  <g font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700" text-anchor="middle">
+    <rect x="323" y="78" width="46" height="46" rx="10" fill="#ffffff" stroke="#c7d2fe" />
+    <text x="346" y="107" fill="#171717">1</text>
+    <rect x="375" y="78" width="46" height="46" rx="10" fill="#ffffff" stroke="#c7d2fe" />
+    <text x="398" y="107" fill="#171717">2</text>
+    <rect x="427" y="78" width="46" height="46" rx="10" fill="#ffffff" stroke="#c7d2fe" />
+    <text x="450" y="107" fill="#171717">2</text>
+    <rect x="479" y="78" width="46" height="46" rx="10" fill="#ffffff" stroke="#c7d2fe" />
+    <text x="502" y="107" fill="#171717">3</text>
+    <rect x="531" y="78" width="46" height="46" rx="10" fill="#fff7ed" stroke="#fdba74" />
+    <text x="554" y="107" fill="#c2410c">5</text>
+
+    <rect x="323" y="130" width="46" height="46" rx="10" fill="#ffffff" stroke="#c7d2fe" />
+    <text x="346" y="159" fill="#171717">3</text>
+    <rect x="375" y="130" width="46" height="46" rx="10" fill="#ffffff" stroke="#c7d2fe" />
+    <text x="398" y="159" fill="#171717">2</text>
+    <rect x="427" y="130" width="46" height="46" rx="10" fill="#ffffff" stroke="#c7d2fe" />
+    <text x="450" y="159" fill="#171717">3</text>
+    <rect x="479" y="130" width="46" height="46" rx="10" fill="#fff7ed" stroke="#fdba74" />
+    <text x="502" y="159" fill="#c2410c">4</text>
+    <rect x="531" y="130" width="46" height="46" rx="10" fill="#fff7ed" stroke="#fdba74" />
+    <text x="554" y="159" fill="#c2410c">4</text>
+
+    <rect x="323" y="182" width="46" height="46" rx="10" fill="#ffffff" stroke="#c7d2fe" />
+    <text x="346" y="211" fill="#171717">2</text>
+    <rect x="375" y="182" width="46" height="46" rx="10" fill="#ffffff" stroke="#c7d2fe" />
+    <text x="398" y="211" fill="#171717">4</text>
+    <rect x="427" y="182" width="46" height="46" rx="10" fill="#fff7ed" stroke="#fdba74" />
+    <text x="450" y="211" fill="#c2410c">5</text>
+    <rect x="479" y="182" width="46" height="46" rx="10" fill="#ffffff" stroke="#c7d2fe" />
+    <text x="502" y="211" fill="#171717">3</text>
+    <rect x="531" y="182" width="46" height="46" rx="10" fill="#ffffff" stroke="#c7d2fe" />
+    <text x="554" y="211" fill="#171717">1</text>
+
+    <rect x="323" y="234" width="46" height="46" rx="10" fill="#fff7ed" stroke="#fdba74" />
+    <text x="346" y="263" fill="#c2410c">6</text>
+    <rect x="375" y="234" width="46" height="46" rx="10" fill="#fff7ed" stroke="#fdba74" />
+    <text x="398" y="263" fill="#c2410c">7</text>
+    <rect x="427" y="234" width="46" height="46" rx="10" fill="#ffffff" stroke="#c7d2fe" />
+    <text x="450" y="263" fill="#171717">1</text>
+    <rect x="479" y="234" width="46" height="46" rx="10" fill="#ffffff" stroke="#c7d2fe" />
+    <text x="502" y="263" fill="#171717">4</text>
+    <rect x="531" y="234" width="46" height="46" rx="10" fill="#ffffff" stroke="#c7d2fe" />
+    <text x="554" y="263" fill="#171717">5</text>
+
+    <rect x="323" y="286" width="46" height="46" rx="10" fill="#fff7ed" stroke="#fdba74" />
+    <text x="346" y="315" fill="#c2410c">5</text>
+    <rect x="375" y="286" width="46" height="46" rx="10" fill="#ffffff" stroke="#c7d2fe" />
+    <text x="398" y="315" fill="#171717">1</text>
+    <rect x="427" y="286" width="46" height="46" rx="10" fill="#ffffff" stroke="#c7d2fe" />
+    <text x="450" y="315" fill="#171717">1</text>
+    <rect x="479" y="286" width="46" height="46" rx="10" fill="#ffffff" stroke="#c7d2fe" />
+    <text x="502" y="315" fill="#171717">2</text>
+    <rect x="531" y="286" width="46" height="46" rx="10" fill="#ffffff" stroke="#c7d2fe" />
+    <text x="554" y="315" fill="#171717">4</text>
+  </g>
+</svg>
