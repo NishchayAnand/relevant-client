@@ -102,6 +102,7 @@ import UnionBySizeFigure from './union-by-size-figure';
 import DsuImplementationVisualizer from './dsu-implementation-visualizer';
 import FindMissingPositiveVisualizer from './find-missing-positive-visualizer';
 import FindMissingPositivePlaceVisualizer from './find-missing-positive-place-visualizer';
+import PacificAtlanticWaterFlow from './pacific-atlantic-water-flow';
 import KruskalCodeVisualizer from './kruskal-code-visualizer';
 import PrimCodeVisualizer from './prim-code-visualizer';
 import KruskalCycleCheckFigure from './kruskal-cycle-check-figure';
@@ -474,6 +475,7 @@ let components = {
   DsuImplementationVisualizer: DsuImplementationVisualizer,
   FindMissingPositiveVisualizer: FindMissingPositiveVisualizer,
   FindMissingPositivePlaceVisualizer: FindMissingPositivePlaceVisualizer,
+  PacificAtlanticWaterFlow: PacificAtlanticWaterFlow,
   KruskalCodeVisualizer: KruskalCodeVisualizer,
   PrimCodeVisualizer: PrimCodeVisualizer,
   KruskalCycleCheckFigure: KruskalCycleCheckFigure,

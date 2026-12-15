@@ -1,5 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 462" role="img" aria-label="Isometric island. Each block rises by its height. Pacific water borders the far edge and the left edge. Atlantic water borders the right edge and the near edge. Deeper green blocks can reach both oceans.">
-  <title>Each block rises by its height. Pacific borders the far and left edges. Atlantic borders the right and near edges. Deeper green blocks can reach both oceans.</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 462" role="img" aria-label="Isometric island. Each block rises by its height. Arrows follow water downhill from the deeper green cells to the Pacific and to the Atlantic.">
+  <title>Arrows follow water downhill from the deeper green cells to each ocean.</title>
+  <defs>
+    <marker id="flow" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 1.1 L8.6 5 L0 8.9 Z" fill="#0369a1" />
+    </marker>
+  </defs>
   <rect width="900" height="462" fill="#eef1f4" />
   <g font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="central">
     <polygon points="409.5,91.8 450,112 450,117.2 409.5,97" fill="#bfdbfe" stroke="#60a5fa" stroke-width="1" stroke-linejoin="round" />
@@ -175,11 +180,49 @@
     <polygon points="490.5,367.8 450,388 450,393.2 490.5,373" fill="#60a5fa" stroke="#3b82f6" stroke-width="1" stroke-linejoin="round" />
     <polygon points="450,347.6 490.5,367.8 450,388 409.5,367.8" fill="#bfdbfe" stroke="#3b82f6" stroke-width="1" stroke-linejoin="round" />
   </g>
+  <g>
+    <line x1="463.8" y1="170.9" x2="482.2" y2="172.1" stroke="#f8fafc" stroke-width="5" stroke-linecap="round" />
+    <line x1="463.8" y1="170.9" x2="482.2" y2="172.1" stroke="#0369a1" stroke-width="2.25" stroke-linecap="round" marker-end="url(#flow)" />
+    <line x1="509.8" y1="170" x2="528.2" y2="166" stroke="#f8fafc" stroke-width="5" stroke-linecap="round" />
+    <line x1="509.8" y1="170" x2="528.2" y2="166" stroke="#0369a1" stroke-width="2.25" stroke-linecap="round" marker-end="url(#flow)" />
+    <line x1="495.1" y1="146.6" x2="431.6" y2="124.4" stroke="#f8fafc" stroke-width="5" stroke-linecap="round" />
+    <line x1="495.1" y1="146.6" x2="431.6" y2="124.4" stroke="#0369a1" stroke-width="2.25" stroke-linecap="round" marker-end="url(#flow)" />
+    <line x1="330.4" y1="216.8" x2="348.8" y2="176.4" stroke="#f8fafc" stroke-width="5" stroke-linecap="round" />
+    <line x1="330.4" y1="216.8" x2="348.8" y2="176.4" stroke="#0369a1" stroke-width="2.25" stroke-linecap="round" marker-end="url(#flow)" />
+    <line x1="344.2" y1="141" x2="325.8" y2="137" stroke="#f8fafc" stroke-width="5" stroke-linecap="round" />
+    <line x1="344.2" y1="141" x2="325.8" y2="137" stroke="#0369a1" stroke-width="2.25" stroke-linecap="round" marker-end="url(#flow)" />
+    <line x1="421.5" y1="150.9" x2="569.6" y2="173.8" stroke="#f8fafc" stroke-width="5" stroke-linecap="round" />
+    <line x1="421.5" y1="150.9" x2="569.6" y2="173.8" stroke="#0369a1" stroke-width="2.25" stroke-linecap="round" marker-end="url(#flow)" />
+    <line x1="555.8" y1="180" x2="574.2" y2="176" stroke="#f8fafc" stroke-width="5" stroke-linecap="round" />
+    <line x1="555.8" y1="180" x2="574.2" y2="176" stroke="#0369a1" stroke-width="2.25" stroke-linecap="round" marker-end="url(#flow)" />
+    <line x1="478.5" y1="176.7" x2="330.4" y2="181.6" stroke="#f8fafc" stroke-width="5" stroke-linecap="round" />
+    <line x1="478.5" y1="176.7" x2="330.4" y2="181.6" stroke="#0369a1" stroke-width="2.25" stroke-linecap="round" marker-end="url(#flow)" />
+    <line x1="406.8" y1="182.5" x2="597.2" y2="199.4" stroke="#f8fafc" stroke-width="5" stroke-linecap="round" />
+    <line x1="406.8" y1="182.5" x2="597.2" y2="199.4" stroke="#0369a1" stroke-width="2.25" stroke-linecap="round" marker-end="url(#flow)" />
+    <line x1="493.2" y1="182.5" x2="302.8" y2="199.4" stroke="#f8fafc" stroke-width="5" stroke-linecap="round" />
+    <line x1="493.2" y1="182.5" x2="302.8" y2="199.4" stroke="#0369a1" stroke-width="2.25" stroke-linecap="round" marker-end="url(#flow)" />
+    <line x1="436.2" y1="192.5" x2="417.8" y2="222.5" stroke="#f8fafc" stroke-width="5" stroke-linecap="round" />
+    <line x1="436.2" y1="192.5" x2="417.8" y2="222.5" stroke="#0369a1" stroke-width="2.25" stroke-linecap="round" marker-end="url(#flow)" />
+    <line x1="390.2" y1="251.9" x2="371.8" y2="261.1" stroke="#f8fafc" stroke-width="5" stroke-linecap="round" />
+    <line x1="390.2" y1="251.9" x2="371.8" y2="261.1" stroke="#0369a1" stroke-width="2.25" stroke-linecap="round" marker-end="url(#flow)" />
+    <line x1="436.2" y1="278.5" x2="542" y2="292.6" stroke="#f8fafc" stroke-width="5" stroke-linecap="round" />
+    <line x1="436.2" y1="278.5" x2="542" y2="292.6" stroke="#0369a1" stroke-width="2.25" stroke-linecap="round" marker-end="url(#flow)" />
+    <line x1="348.8" y1="176.4" x2="330.4" y2="216.8" stroke="#f8fafc" stroke-width="5" stroke-linecap="round" />
+    <line x1="348.8" y1="176.4" x2="330.4" y2="216.8" stroke="#0369a1" stroke-width="2.25" stroke-linecap="round" marker-end="url(#flow)" />
+    <line x1="421.5" y1="255.5" x2="569.6" y2="269.6" stroke="#f8fafc" stroke-width="5" stroke-linecap="round" />
+    <line x1="421.5" y1="255.5" x2="569.6" y2="269.6" stroke="#0369a1" stroke-width="2.25" stroke-linecap="round" marker-end="url(#flow)" />
+    <line x1="601.8" y1="172.1" x2="620.2" y2="170.9" stroke="#f8fafc" stroke-width="5" stroke-linecap="round" />
+    <line x1="601.8" y1="172.1" x2="620.2" y2="170.9" stroke="#0369a1" stroke-width="2.25" stroke-linecap="round" marker-end="url(#flow)" />
+    <line x1="493.2" y1="198.2" x2="302.8" y2="236.2" stroke="#f8fafc" stroke-width="5" stroke-linecap="round" />
+    <line x1="493.2" y1="198.2" x2="302.8" y2="236.2" stroke="#0369a1" stroke-width="2.25" stroke-linecap="round" marker-end="url(#flow)" />
+    <line x1="406.8" y1="198.2" x2="597.2" y2="236.2" stroke="#f8fafc" stroke-width="5" stroke-linecap="round" />
+    <line x1="406.8" y1="198.2" x2="597.2" y2="236.2" stroke="#0369a1" stroke-width="2.25" stroke-linecap="round" marker-end="url(#flow)" />
+  </g>
   <g font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600" text-anchor="middle">
     <text x="450" y="55.6" fill="#1d4ed8">Pacific</text>
-    <text x="119.5" y="160.8" fill="#1d4ed8" text-anchor="end">Pacific</text>
-    <text x="780.5" y="298.8" fill="#1e40af" text-anchor="start">Atlantic</text>
+    <text x="119.5" y="157.6" fill="#1d4ed8" text-anchor="end">Pacific</text>
+    <text x="780.5" y="295.6" fill="#1e40af" text-anchor="start">Atlantic</text>
     <text x="450" y="419.2" fill="#1e40af">Atlantic</text>
-    <text x="450" y="443.2" font-size="12" fill="#737373">Deeper green cells can reach both oceans</text>
+    <text x="450" y="443.2" font-size="12" fill="#737373">Arrows follow water downhill to each ocean</text>
   </g>
 </svg>
