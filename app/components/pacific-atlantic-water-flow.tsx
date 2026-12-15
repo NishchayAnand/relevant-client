@@ -68,6 +68,21 @@ const DIM_ANSWER: Palette = {
   stroke: "#86efac",
   text: "#4ade80",
 };
+const SPILL_PACIFIC: Palette = {
+  top: "#93c5fd",
+  lit: "#60a5fa",
+  shade: "#3b82f6",
+  stroke: "#1d4ed8",
+  text: "#1e3a8a",
+};
+const FLOW = SPILL_PACIFIC;
+const SPILL_ATLANTIC: Palette = {
+  top: "#60a5fa",
+  lit: "#3b82f6",
+  shade: "#2563eb",
+  stroke: "#1e40af",
+  text: "#1e3a8a",
+};
 
 const reach: Set<Ocean>[][] = Array.from({ length: ROWS }, () =>
   Array.from({ length: COLS }, () => new Set<Ocean>()),
@@ -226,38 +241,6 @@ function addBox(
   }
 }
 
-function arrowPolygons(from: Vec3, to: Vec3): Vec3[][] {
-  const dx = to[0] - from[0];
-  const dz = to[2] - from[2];
-  const length = Math.hypot(dx, dz) || 1;
-  const ux = dx / length;
-  const uz = dz / length;
-  const px = -uz;
-  const pz = ux;
-  const y = from[1];
-  const head = Math.min(0.18, length * 0.38);
-  const neck: Vec3 = [to[0] - ux * head, y, to[2] - uz * head];
-  const shaft: Vec3[] = [
-    [from[0] + px * 0.045, y, from[2] + pz * 0.045],
-    [neck[0] + px * 0.045, y, neck[2] + pz * 0.045],
-    [neck[0] - px * 0.045, y, neck[2] - pz * 0.045],
-    [from[0] - px * 0.045, y, from[2] - pz * 0.045],
-  ];
-  const headPoly: Vec3[] = [
-    [to[0], y, to[2]],
-    [neck[0] + px * 0.12, y, neck[2] + pz * 0.12],
-    [neck[0] - px * 0.12, y, neck[2] - pz * 0.12],
-  ];
-  return [shaft, headPoly];
-}
-
-function arrowEnds(row: number, col: number, dRow: number, dCol: number, distance: number): [Vec3, Vec3] {
-  const y = HEIGHTS[row][col] * HEIGHT_UNIT + 0.08;
-  const from: Vec3 = [col + 0.5 + dCol * 0.12, y, row + 0.5 + dRow * 0.12];
-  const to: Vec3 = [col + 0.5 + dCol * distance, y, row + 0.5 + dRow * distance];
-  return [from, to];
-}
-
 type Drag = {
   id: number;
   x: number;
@@ -297,53 +280,53 @@ export default function PacificAtlanticWaterFlow() {
   const flow = selected ? flowFrom(selected[0], selected[1]) : null;
 
   const scene = useMemo(() => {
-    const faces: Face[] = [];
-    for (let column = -1; column <= COLS; column++) {
-      addBox(faces, column, -1, 0.16, PACIFIC, 0.05);
-    }
-    for (let row = 0; row <= ROWS; row++) {
-      addBox(faces, -1, row, 0.16, PACIFIC, 0.05);
-    }
-    for (let row = 0; row <= ROWS; row++) {
-      addBox(faces, COLS, row, 0.16, ATLANTIC, 0.05);
-    }
-    for (let column = 0; column < COLS; column++) {
-      addBox(faces, column, ROWS, 0.16, ATLANTIC, 0.05);
+    const path = selected ? flowFrom(selected[0], selected[1]) : null;
+    const spills = new Set<string>();
+    if (path && reach[selected![0]][selected![1]].size > 0) {
+      for (const [row, col, dRow, dCol] of path.exits) spills.add(`${row + dRow},${col + dCol}`);
     }
 
-    const path = selected ? flowFrom(selected[0], selected[1]) : null;
+    const faces: Face[] = [];
+    const shore = (column: number, row: number, ocean: Palette, spill: Palette) => {
+      const wet = spills.has(`${row},${column}`);
+      addBox(
+        faces,
+        column,
+        row,
+        0.16,
+        wet ? spill : ocean,
+        0.05,
+        wet ? { stroke: "#1e3a8a", strokeWidth: 2.4 } : undefined,
+      );
+    };
+    for (let column = -1; column <= COLS; column++) shore(column, -1, PACIFIC, SPILL_PACIFIC);
+    for (let row = 0; row <= ROWS; row++) shore(-1, row, PACIFIC, SPILL_PACIFIC);
+    for (let row = 0; row <= ROWS; row++) shore(COLS, row, ATLANTIC, SPILL_ATLANTIC);
+    for (let column = 0; column < COLS; column++) shore(column, ROWS, ATLANTIC, SPILL_ATLANTIC);
+
     for (let row = 0; row < ROWS; row++) {
       for (let col = 0; col < COLS; col++) {
         const both = reach[row][col].size === 2;
         const key = `${row},${col}`;
         const onPath = path ? path.cells.has(key) : true;
         const isSelected = selected?.[0] === row && selected?.[1] === col;
-        const palette = path && !onPath ? (both ? DIM_ANSWER : DIM_LAND) : both ? ANSWER : LAND;
+        const reachable = path != null && reach[row][col].size > 0;
+        const onRoute = Boolean(path && onPath && reachable);
+        const palette =
+          path && !onPath
+            ? both
+              ? DIM_ANSWER
+              : DIM_LAND
+            : onRoute && !isSelected
+              ? FLOW
+              : both
+                ? ANSWER
+                : LAND;
         addBox(faces, col, row, Math.max(0.2, HEIGHTS[row][col] * HEIGHT_UNIT), palette, 0.1, {
           cell: [row, col],
           label: String(HEIGHTS[row][col]),
-          stroke: isSelected ? "#1e3a8a" : onPath && path ? "#2563eb" : palette.stroke,
-          strokeWidth: isSelected ? 2.4 : onPath && path ? 1.7 : 1,
-        });
-      }
-    }
-
-    if (path && reach[selected![0]][selected![1]].size > 0) {
-      const arrows: Vec3[][] = [];
-      for (const [row, col, nextRow, nextCol] of path.steps) {
-        arrows.push(...arrowPolygons(...arrowEnds(row, col, nextRow - row, nextCol - col, 0.62)));
-      }
-      for (const [row, col, dRow, dCol] of path.exits) {
-        arrows.push(...arrowPolygons(...arrowEnds(row, col, dRow, dCol, 0.78)));
-      }
-      for (const corners of arrows) {
-        faces.push({
-          corners,
-          normal: [0, 1, 0],
-          fill: "#1d4ed8",
-          stroke: "#eff6ff",
-          strokeWidth: 0.8,
-          opacity: 1,
+          stroke: onRoute ? "#1e3a8a" : palette.stroke,
+          strokeWidth: onRoute ? 2.4 : 1,
         });
       }
     }
@@ -370,7 +353,7 @@ export default function PacificAtlanticWaterFlow() {
 
   const caption = (() => {
     if (!selected || !flow) {
-      return "Drag to turn the island. Click a cell to see every downhill path to an ocean. Deeper green cells reach both.";
+      return "Drag to turn the island. Click a cell to see where its water can travel. Deeper green cells reach both oceans.";
     }
     const [row, col] = selected;
     const height = HEIGHTS[row][col];
@@ -378,7 +361,7 @@ export default function PacificAtlanticWaterFlow() {
     if (!phrase) {
       return `Height ${height} at (${row}, ${col}) cannot reach an ocean. Every neighbor is taller, and this cell does not touch a shore.`;
     }
-    return `Height ${height} at (${row}, ${col}) reaches ${phrase}. Blue arrows are every downhill step on those paths.`;
+    return `Height ${height} at (${row}, ${col}) reaches ${phrase}. Highlighted cells are the downhill route, including the shore where the water spills in.`;
   })();
 
   return (
