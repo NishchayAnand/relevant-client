@@ -30,7 +30,22 @@ oceans.
 
 ### Basic Intuition
 
+Our objective is to find all cells from which water can flow to both oceans.
 
+For every cell, if there exist two possible water paths, one reaching a boundary connected 
+to the Pacific Ocean and another reaching a boundary connected to the Atlantic Ocean, then 
+that cell is a valid coordinate and should be added to the result.
+
+A straightforward approach would be to start from every cell in the matrix and perform 
+graph traversal (DFS or BFS) to determine whether water can flow from that cell to both 
+the oceans.
+
+<PacificAtlanticTraversal />
 
 ---
+
+### Brute Force Approach
+
+
+
 
