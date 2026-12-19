@@ -151,6 +151,49 @@ function flowFrom(row: number, col: number): Flow {
   return { cells, steps, exits };
 }
 
+function spillKeys(selected: [number, number] | null) {
+  const spills = new Set<string>();
+  if (!selected || reach[selected[0]][selected[1]].size === 0) return spills;
+  for (const [row, col, dRow, dCol] of flowFrom(selected[0], selected[1]).exits) {
+    spills.add(`${row + dRow},${col + dCol}`);
+  }
+  return spills;
+}
+
+function landLook(row: number, col: number, selected: [number, number] | null) {
+  const path = selected ? flowFrom(selected[0], selected[1]) : null;
+  const both = reach[row][col].size === 2;
+  const onPath = path ? path.cells.has(`${row},${col}`) : true;
+  const isSelected = selected?.[0] === row && selected?.[1] === col;
+  const reachable = path != null && reach[row][col].size > 0;
+  const onRoute = Boolean(path && onPath && reachable);
+  const palette =
+    path && !onPath
+      ? both
+        ? DIM_ANSWER
+        : DIM_LAND
+      : onRoute && !isSelected
+        ? FLOW
+        : both
+          ? ANSWER
+          : LAND;
+  return {
+    palette,
+    stroke: onRoute ? "#1e3a8a" : palette.stroke,
+    strokeWidth: onRoute ? 2.4 : 1,
+  };
+}
+
+function shoreLook(row: number, col: number, ocean: Palette, spill: Palette, spills: Set<string>) {
+  const wet = spills.has(`${row},${col}`);
+  const palette = wet ? spill : ocean;
+  return {
+    palette,
+    stroke: wet ? "#1e3a8a" : palette.stroke,
+    strokeWidth: wet ? 2.4 : 1,
+  };
+}
+
 function oceanPhrase(oceans: Set<Ocean>) {
   const pacific = oceans.has("pacific");
   const atlantic = oceans.has("atlantic");
@@ -241,6 +284,120 @@ function addBox(
   }
 }
 
+const FLAT_CELL = 52;
+const FLAT_LEFT = 450 - (7 * FLAT_CELL) / 2;
+const FLAT_TOP = 70;
+
+function FlatIsland({ selected, zoom }: { selected: [number, number] | null; zoom: number }) {
+  const spills = spillKeys(selected);
+  const cells: {
+    key: string;
+    column: number;
+    row: number;
+    fill: string;
+    stroke: string;
+    strokeWidth: number;
+    cell?: [number, number];
+    label?: string;
+    labelFill?: string;
+  }[] = [];
+
+  const shore = (column: number, row: number, ocean: Palette, spill: Palette) => {
+    const look = shoreLook(row, column, ocean, spill, spills);
+    cells.push({
+      key: `${column},${row}`,
+      column,
+      row,
+      fill: look.palette.top,
+      stroke: look.stroke,
+      strokeWidth: look.strokeWidth,
+    });
+  };
+  for (let column = -1; column <= COLS; column++) shore(column, -1, PACIFIC, SPILL_PACIFIC);
+  for (let row = 0; row <= ROWS; row++) shore(-1, row, PACIFIC, SPILL_PACIFIC);
+  for (let row = 0; row <= ROWS; row++) shore(COLS, row, ATLANTIC, SPILL_ATLANTIC);
+  for (let column = 0; column < COLS; column++) shore(column, ROWS, ATLANTIC, SPILL_ATLANTIC);
+
+  for (let row = 0; row < ROWS; row++) {
+    for (let col = 0; col < COLS; col++) {
+      const look = landLook(row, col, selected);
+      cells.push({
+        key: `${col},${row}`,
+        column: col,
+        row,
+        fill: look.palette.top,
+        stroke: look.stroke,
+        strokeWidth: look.strokeWidth,
+        cell: [row, col],
+        label: String(HEIGHTS[row][col]),
+        labelFill: look.palette.text,
+      });
+    }
+  }
+
+  const grid = 7 * FLAT_CELL;
+  return (
+    <g transform={`translate(450 ${FLAT_TOP + grid / 2}) scale(${zoom}) translate(-450 ${-(FLAT_TOP + grid / 2)})`}>
+      {cells.map((item) => {
+        const x = FLAT_LEFT + (item.column + 1) * FLAT_CELL;
+        const y = FLAT_TOP + (item.row + 1) * FLAT_CELL;
+        return (
+          <g key={item.key}>
+            <rect
+              x={x}
+              y={y}
+              width={FLAT_CELL}
+              height={FLAT_CELL}
+              fill={item.fill}
+              stroke={item.stroke}
+              strokeWidth={item.strokeWidth}
+              data-row={item.cell?.[0]}
+              data-col={item.cell?.[1]}
+              className={item.cell ? "cursor-pointer" : undefined}
+            />
+            {item.label ? (
+              <text
+                x={x + FLAT_CELL / 2}
+                y={y + FLAT_CELL / 2}
+                fill={item.labelFill}
+                fontFamily="ui-sans-serif, system-ui, sans-serif"
+                fontSize="16"
+                fontWeight="700"
+                textAnchor="middle"
+                dominantBaseline="central"
+                className="pointer-events-none"
+              >
+                {item.label}
+              </text>
+            ) : null}
+          </g>
+        );
+      })}
+      {[
+        { text: "Pacific", x: 450, y: FLAT_TOP - 18, fill: "#1d4ed8" },
+        { text: "Pacific", x: FLAT_LEFT - 40, y: FLAT_TOP + grid / 2, fill: "#1d4ed8" },
+        { text: "Atlantic", x: FLAT_LEFT + grid + 44, y: FLAT_TOP + grid / 2, fill: "#1e40af" },
+        { text: "Atlantic", x: 450, y: FLAT_TOP + grid + 20, fill: "#1e40af" },
+      ].map((label) => (
+        <text
+          key={label.text + label.x}
+          x={label.x}
+          y={label.y}
+          fill={label.fill}
+          fontFamily="ui-sans-serif, system-ui, sans-serif"
+          fontSize="13"
+          fontWeight="600"
+          textAnchor="middle"
+          dominantBaseline="central"
+          className="pointer-events-none"
+        >
+          {label.text}
+        </text>
+      ))}
+    </g>
+  );
+}
+
 type Drag = {
   id: number;
   x: number;
@@ -257,10 +414,13 @@ export default function PacificAtlanticWaterFlow() {
   const INITIAL_PITCH = 0.72;
   const [yaw, setYaw] = useState(INITIAL_YAW);
   const [pitch, setPitch] = useState(INITIAL_PITCH);
-  const [zoom, setZoom] = useState(1);
+  const INITIAL_ZOOM = 0.8;
+  const [zoom, setZoom] = useState(INITIAL_ZOOM);
   const [selected, setSelected] = useState<[number, number] | null>(null);
+  const [view, setView] = useState<"3d" | "2d">("3d");
   const [dragging, setDragging] = useState(false);
   const drag = useRef<Drag | null>(null);
+  const flat = view === "2d";
 
   function selectCell(row: number, col: number) {
     setSelected((current) => (current && current[0] === row && current[1] === col ? null : [row, col]));
@@ -280,24 +440,15 @@ export default function PacificAtlanticWaterFlow() {
   const flow = selected ? flowFrom(selected[0], selected[1]) : null;
 
   const scene = useMemo(() => {
-    const path = selected ? flowFrom(selected[0], selected[1]) : null;
-    const spills = new Set<string>();
-    if (path && reach[selected![0]][selected![1]].size > 0) {
-      for (const [row, col, dRow, dCol] of path.exits) spills.add(`${row + dRow},${col + dCol}`);
-    }
+    const spills = spillKeys(selected);
 
     const faces: Face[] = [];
     const shore = (column: number, row: number, ocean: Palette, spill: Palette) => {
-      const wet = spills.has(`${row},${column}`);
-      addBox(
-        faces,
-        column,
-        row,
-        0.16,
-        wet ? spill : ocean,
-        0.05,
-        wet ? { stroke: "#1e3a8a", strokeWidth: 2.4 } : undefined,
-      );
+      const look = shoreLook(row, column, ocean, spill, spills);
+      addBox(faces, column, row, 0.16, look.palette, 0.05, {
+        stroke: look.stroke,
+        strokeWidth: look.strokeWidth,
+      });
     };
     for (let column = -1; column <= COLS; column++) shore(column, -1, PACIFIC, SPILL_PACIFIC);
     for (let row = 0; row <= ROWS; row++) shore(-1, row, PACIFIC, SPILL_PACIFIC);
@@ -306,27 +457,12 @@ export default function PacificAtlanticWaterFlow() {
 
     for (let row = 0; row < ROWS; row++) {
       for (let col = 0; col < COLS; col++) {
-        const both = reach[row][col].size === 2;
-        const key = `${row},${col}`;
-        const onPath = path ? path.cells.has(key) : true;
-        const isSelected = selected?.[0] === row && selected?.[1] === col;
-        const reachable = path != null && reach[row][col].size > 0;
-        const onRoute = Boolean(path && onPath && reachable);
-        const palette =
-          path && !onPath
-            ? both
-              ? DIM_ANSWER
-              : DIM_LAND
-            : onRoute && !isSelected
-              ? FLOW
-              : both
-                ? ANSWER
-                : LAND;
-        addBox(faces, col, row, Math.max(0.2, HEIGHTS[row][col] * HEIGHT_UNIT), palette, 0.1, {
+        const look = landLook(row, col, selected);
+        addBox(faces, col, row, Math.max(0.2, HEIGHTS[row][col] * HEIGHT_UNIT), look.palette, 0.1, {
           cell: [row, col],
           label: String(HEIGHTS[row][col]),
-          stroke: onRoute ? "#1e3a8a" : palette.stroke,
-          strokeWidth: onRoute ? 2.4 : 1,
+          stroke: look.stroke,
+          strokeWidth: look.strokeWidth,
         });
       }
     }
@@ -353,7 +489,9 @@ export default function PacificAtlanticWaterFlow() {
 
   const caption = (() => {
     if (!selected || !flow) {
-      return "Drag to turn the island. Click a cell to see where its water can travel. Deeper green cells reach both oceans.";
+      return flat
+        ? "Click a cell to see where its water can travel. Deeper green cells reach both oceans."
+        : "Drag to turn the island. Click a cell to see where its water can travel. Deeper green cells reach both oceans.";
     }
     const [row, col] = selected;
     const height = HEIGHTS[row][col];
@@ -370,8 +508,14 @@ export default function PacificAtlanticWaterFlow() {
       <svg
         viewBox="0 0 900 460"
         role="img"
-        aria-label="Draggable island. Drag to change the angle. Click a cell to see downhill paths to the oceans."
-        className={`block h-auto w-full touch-none select-none ${dragging ? "cursor-grabbing" : "cursor-grab"}`}
+        aria-label={
+          flat
+            ? "Flat island. Click a cell to see downhill paths to the oceans."
+            : "Draggable island. Drag to change the angle. Click a cell to see downhill paths to the oceans."
+        }
+        className={`block h-auto w-full touch-none select-none ${
+          flat ? "cursor-default" : dragging ? "cursor-grabbing" : "cursor-grab"
+        }`}
         onPointerDown={(event) => {
           const target = event.currentTarget;
           if (target.setPointerCapture) {
@@ -389,7 +533,7 @@ export default function PacificAtlanticWaterFlow() {
             pitch,
             moved: false,
           };
-          setDragging(true);
+          if (!flat) setDragging(true);
         }}
         onPointerMove={(event) => {
           const current = drag.current;
@@ -398,6 +542,7 @@ export default function PacificAtlanticWaterFlow() {
           const dy = event.clientY - current.y;
           if (dx * dx + dy * dy <= 9) return;
           current.moved = true;
+          if (flat) return;
           setYaw(current.yaw + dx * 0.01);
           setPitch(Math.min(1.08, Math.max(0.4, current.pitch + dy * 0.006)));
         }}
@@ -419,6 +564,10 @@ export default function PacificAtlanticWaterFlow() {
         }}
       >
         <rect width="900" height="460" fill="#eef1f4" />
+        {flat ? (
+          <FlatIsland selected={selected} zoom={zoom} />
+        ) : (
+          <>
         {scene.draw.map((entry, index) => {
           const points = entry.points
             .map((point) => {
@@ -491,6 +640,8 @@ export default function PacificAtlanticWaterFlow() {
             </text>
           );
         })}
+          </>
+        )}
       </svg>
       <button
         type="button"
@@ -498,13 +649,32 @@ export default function PacificAtlanticWaterFlow() {
         onClick={() => {
           setYaw(INITIAL_YAW);
           setPitch(INITIAL_PITCH);
-          setZoom(1);
+          setZoom(INITIAL_ZOOM);
           setSelected(null);
         }}
         className="absolute top-3 left-3 flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-neutral-200 bg-white text-neutral-700 shadow-sm hover:bg-neutral-50"
       >
         <RotateCcw className="h-4 w-4" strokeWidth={2.25} />
       </button>
+      <div
+        role="group"
+        aria-label="View"
+        className="absolute top-3 left-1/2 flex -translate-x-1/2 rounded-lg border border-neutral-200 bg-white p-0.5 shadow-sm"
+      >
+        {(["3d", "2d"] as const).map((mode) => (
+          <button
+            key={mode}
+            type="button"
+            aria-pressed={view === mode}
+            onClick={() => setView(mode)}
+            className={`h-7 min-w-10 cursor-pointer rounded-md px-2.5 text-[12px] font-semibold ${
+              view === mode ? "bg-neutral-800 text-white" : "text-neutral-600 hover:bg-neutral-50"
+            }`}
+          >
+            {mode === "3d" ? "3D" : "2D"}
+          </button>
+        ))}
+      </div>
       <div className="absolute top-3 right-3 flex gap-1.5">
         <button
           type="button"
