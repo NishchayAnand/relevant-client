@@ -189,6 +189,18 @@ function buildTrace(start: Cell, mode: Mode): Frame[] {
   return frames;
 }
 
+const CELL = 44;
+const LABEL_X = 52;
+const LABEL_Y = 28;
+const ISLAND = 7 * CELL;
+const VIEW_W = LABEL_X * 2 + ISLAND;
+const VIEW_H = LABEL_Y * 2 + ISLAND;
+const FONT = "ui-sans-serif, system-ui, sans-serif";
+const LAND = { fill: "#dcfce7", stroke: "#4ade80", text: "#14532d" };
+const ANSWER_LOOK = { fill: "#86efac", stroke: "#16a34a", text: "#14532d" };
+const PACIFIC_SHORE = { fill: "#dbeafe", stroke: "#60a5fa" };
+const ATLANTIC_SHORE = { fill: "#bfdbfe", stroke: "#3b82f6" };
+
 function shoreIsPacific(row: number, col: number) {
   return row === -1 || col === -1;
 }
@@ -196,7 +208,28 @@ function shoreIsPacific(row: number, col: number) {
 function shoreFill(row: number, col: number, wet: boolean) {
   const pacific = shoreIsPacific(row, col);
   if (wet) return pacific ? "#93c5fd" : "#60a5fa";
-  return pacific ? "#dbeafe" : "#bfdbfe";
+  return pacific ? PACIFIC_SHORE.fill : ATLANTIC_SHORE.fill;
+}
+
+function shoreStroke(row: number, col: number, wet: boolean) {
+  if (wet) return "#1e3a8a";
+  return shoreIsPacific(row, col) ? PACIFIC_SHORE.stroke : ATLANTIC_SHORE.stroke;
+}
+
+function tileOrigin(row: number, col: number) {
+  return {
+    x: LABEL_X + (col + 1) * CELL,
+    y: LABEL_Y + (row + 1) * CELL,
+  };
+}
+
+function shoreTiles() {
+  const tiles: Array<{ row: number; col: number }> = [];
+  for (let col = -1; col <= COLS; col++) tiles.push({ row: -1, col });
+  for (let row = 0; row <= ROWS; row++) tiles.push({ row, col: -1 });
+  for (let row = 0; row <= ROWS; row++) tiles.push({ row, col: COLS });
+  for (let col = 0; col < COLS; col++) tiles.push({ row: ROWS, col });
+  return tiles;
 }
 
 function shoreIndex(row: number, col: number) {
@@ -255,11 +288,11 @@ export default function PacificAtlanticTraversal() {
 
   const waiting = new Set((frame?.frontier ?? []).map(([row, col]) => keyOf(row, col)));
   const spills = new Set(frame?.spills ?? []);
-  const reachedLabel = "text-[#15803d] [text-shadow:0_0_4px_#86efac,0_0_10px_#4ade80]";
-  const topPacificLabel = visitedSide(frame?.order, "top") ? reachedLabel : "text-[#1d4ed8]";
-  const leftPacificLabel = visitedSide(frame?.order, "left") ? reachedLabel : "text-[#1d4ed8]";
-  const rightAtlanticLabel = visitedSide(frame?.order, "right") ? reachedLabel : "text-[#1e40af]";
-  const bottomAtlanticLabel = visitedSide(frame?.order, "bottom") ? reachedLabel : "text-[#1e40af]";
+  const reachedLabel = "fill-[#15803d] [filter:drop-shadow(0_0_4px_#86efac)_drop-shadow(0_0_10px_#4ade80)]";
+  const topPacificLabel = visitedSide(frame?.order, "top") ? reachedLabel : "fill-[#1d4ed8]";
+  const leftPacificLabel = visitedSide(frame?.order, "left") ? reachedLabel : "fill-[#1d4ed8]";
+  const rightAtlanticLabel = visitedSide(frame?.order, "right") ? reachedLabel : "fill-[#1e40af]";
+  const bottomAtlanticLabel = visitedSide(frame?.order, "bottom") ? reachedLabel : "fill-[#1e40af]";
   const frontierLabel = mode === "dfs" ? "Stack" : "Queue";
   const frontierItems = frame?.frontier.length
     ? mode === "dfs"
@@ -320,101 +353,189 @@ export default function PacificAtlanticTraversal() {
 
       <div className="relative flex flex-col items-center px-3 pt-20 pb-5 sm:px-4">
         <div className="relative flex w-full flex-col items-center sm:flex-row sm:justify-center">
-        <div className="grid w-full max-w-[24rem] grid-cols-[auto_repeat(7,minmax(0,1fr))_auto] items-center justify-center gap-1">
-          <span />
-          <span className={`col-span-7 text-center text-[12px] font-semibold ${topPacificLabel}`}>Pacific</span>
-          <span />
-
-          {Array.from({ length: 7 }, (_, rowIndex) => {
-            const row = rowIndex - 1;
+        <svg
+          viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
+          role="img"
+          aria-label="Island grid. Click a cell to trace its water paths to the ocean boundaries."
+          className="block h-auto w-full max-w-[26rem]"
+        >
+          {[
+            { text: "Pacific", x: VIEW_W / 2, y: 14, className: topPacificLabel },
+            { text: "Pacific", x: 24, y: VIEW_H / 2, className: leftPacificLabel },
+            { text: "Atlantic", x: VIEW_W - 26, y: VIEW_H / 2, className: rightAtlanticLabel },
+            { text: "Atlantic", x: VIEW_W / 2, y: VIEW_H - 12, className: bottomAtlanticLabel },
+          ].map((label) => (
+            <text
+              key={`${label.text}-${label.x}-${label.y}`}
+              x={label.x}
+              y={label.y}
+              className={`text-[12px] font-semibold ${label.className}`}
+              fontFamily={FONT}
+              fontSize="12"
+              fontWeight="600"
+              textAnchor="middle"
+              dominantBaseline="central"
+            >
+              {label.text}
+            </text>
+          ))}
+          {shoreTiles().map((tile) => {
+            const { x, y } = tileOrigin(tile.row, tile.col);
+            const wet = spills.has(keyOf(tile.row, tile.col));
+            const index = shoreIndex(tile.row, tile.col);
             return (
-              <div key={`row-${row}`} className="contents">
-                <span className={`pr-1 text-right text-[10px] font-semibold sm:text-[12px] ${leftPacificLabel}`}>
-                  {rowIndex === 3 ? "Pacific" : ""}
-                </span>
-                {Array.from({ length: 7 }, (_, colIndex) => {
-                  const col = colIndex - 1;
-                  const land = row >= 0 && col >= 0 && row < ROWS && col < COLS;
-                  if (!land) {
-                    const wet = spills.has(keyOf(row, col));
-                    const index = shoreIndex(row, col);
-                    return (
-                      <span
-                        key={`${row},${col}`}
-                        className="flex aspect-square w-full items-center justify-center rounded-md text-[9px] font-medium text-neutral-400 sm:text-[10px]"
-                        style={{
-                          background: shoreFill(row, col, wet),
-                          border: `${wet ? 2 : 1}px solid ${wet ? "#1e3a8a" : shoreIsPacific(row, col) ? "#60a5fa" : "#3b82f6"}`,
-                        }}
-                      >
-                        {index}
-                      </span>
-                    );
-                  }
-
-                  const key = keyOf(row, col);
-                  const isCurrent = frame?.current?.[0] === row && frame?.current?.[1] === col;
-                  const isSelected = selected?.[0] === row && selected?.[1] === col;
-                  const isVisited = frame?.order[key] != null;
-                  const isWaiting = waiting.has(key) && !isVisited;
-                  const both = frame != null && step === last && frame.pacific && frame.atlantic && isSelected;
-                  let background = "#dcfce7";
-                  let border = "#4ade80";
-                  let color = "#14532d";
-                  if (isVisited) {
-                    background = "#93c5fd";
-                    border = "#1d4ed8";
-                    color = "#1e3a8a";
-                  } else if (isWaiting) {
-                    background = "#dbeafe";
-                    border = "#60a5fa";
-                    color = "#1e3a8a";
-                  }
-                  if (isSelected && !isVisited) {
-                    background = "#86efac";
-                    border = "#1e3a8a";
-                  }
-                  if (both) {
-                    background = "#86efac";
-                    border = "#166534";
-                    color = "#14532d";
-                  }
-                  if (isCurrent) border = "#1e3a8a";
-
-                  return (
-                    <button
-                      key={key}
-                      type="button"
-                      aria-label={`Height ${HEIGHTS[row][col]} at (${row}, ${col})`}
-                      aria-pressed={isSelected}
-                      onClick={() => choose(row, col)}
-                      className="relative aspect-square w-full cursor-pointer rounded-md text-[12px] font-bold sm:text-[13px]"
-                      style={{
-                        background,
-                        color,
-                        border: `${isCurrent || isSelected ? 2 : 1}px solid ${border}`,
-                      }}
-                    >
-                      {HEIGHTS[row][col]}
-                      {frame?.order[key] ? (
-                        <span className="absolute top-0.5 right-1 text-[9px] font-semibold text-[#1e3a8a]">
-                          {frame.order[key]}
-                        </span>
-                      ) : null}
-                    </button>
-                  );
-                })}
-                <span className={`pl-1 text-[10px] font-semibold sm:text-[12px] ${rightAtlanticLabel}`}>
-                  {rowIndex === 3 ? "Atlantic" : ""}
-                </span>
-              </div>
+              <g key={`shore-${tile.row}-${tile.col}`}>
+                <rect
+                  x={x}
+                  y={y}
+                  width={CELL}
+                  height={CELL}
+                  fill={shoreFill(tile.row, tile.col, wet)}
+                  stroke={shoreStroke(tile.row, tile.col, wet)}
+                  strokeWidth={wet ? 2 : 1}
+                />
+                {index !== null ? (
+                  <text
+                    x={x + CELL / 2}
+                    y={y + CELL / 2}
+                    fill="#a3a3a3"
+                    fontFamily={FONT}
+                    fontSize="11"
+                    fontWeight="500"
+                    textAnchor="middle"
+                    dominantBaseline="central"
+                  >
+                    {index}
+                  </text>
+                ) : null}
+              </g>
             );
           })}
-
-          <span />
-          <span className={`col-span-7 text-center text-[12px] font-semibold ${bottomAtlanticLabel}`}>Atlantic</span>
-          <span />
-        </div>
+          {HEIGHTS.map((rowHeights, row) =>
+            rowHeights.map((height, col) => {
+              const { x, y } = tileOrigin(row, col);
+              const key = keyOf(row, col);
+              const isCurrent = frame?.current?.[0] === row && frame?.current?.[1] === col;
+              const isSelected = selected?.[0] === row && selected?.[1] === col;
+              const isVisited = frame?.order[key] != null;
+              const isWaiting = waiting.has(key) && !isVisited;
+              const both = frame != null && step === last && frame.pacific && frame.atlantic && isSelected;
+              let fill = LAND.fill;
+              let stroke = LAND.stroke;
+              let color = LAND.text;
+              if (isVisited) {
+                fill = "#93c5fd";
+                stroke = "#1d4ed8";
+                color = "#1e3a8a";
+              } else if (isWaiting) {
+                fill = "#dbeafe";
+                stroke = "#60a5fa";
+                color = "#1e3a8a";
+              }
+              if (isSelected && !isVisited) {
+                fill = ANSWER_LOOK.fill;
+                stroke = "#1e3a8a";
+              }
+              if (both) {
+                fill = ANSWER_LOOK.fill;
+                stroke = ANSWER_LOOK.stroke;
+                color = ANSWER_LOOK.text;
+              }
+              if (isCurrent) stroke = "#1e3a8a";
+              return (
+                <g
+                  key={key}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Height ${height} at (${row}, ${col})`}
+                  aria-pressed={isSelected}
+                  className="cursor-pointer outline-none"
+                  onClick={() => choose(row, col)}
+                  onKeyDown={(event) => {
+                    if (event.key !== "Enter" && event.key !== " ") return;
+                    event.preventDefault();
+                    choose(row, col);
+                  }}
+                >
+                  <rect
+                    x={x}
+                    y={y}
+                    width={CELL}
+                    height={CELL}
+                    fill={fill}
+                    stroke={stroke}
+                    strokeWidth="1"
+                  />
+                  <text
+                    x={x + CELL / 2}
+                    y={y + CELL / 2}
+                    fill={color}
+                    fontFamily={FONT}
+                    fontSize="15"
+                    fontWeight="700"
+                    textAnchor="middle"
+                    dominantBaseline="central"
+                    className="pointer-events-none"
+                  >
+                    {height}
+                  </text>
+                  {frame?.order[key] ? (
+                    <text
+                      x={x + CELL - 8}
+                      y={y + 11}
+                      fill="#1e3a8a"
+                      fontFamily={FONT}
+                      fontSize="10"
+                      fontWeight="600"
+                      textAnchor="middle"
+                      className="pointer-events-none"
+                    >
+                      {frame.order[key]}
+                    </text>
+                  ) : null}
+                </g>
+              );
+            }),
+          )}
+          {shoreTiles().map((tile) => {
+            if (!spills.has(keyOf(tile.row, tile.col))) return null;
+            const { x, y } = tileOrigin(tile.row, tile.col);
+            return (
+              <rect
+                key={`wet-${tile.row}-${tile.col}`}
+                x={x}
+                y={y}
+                width={CELL}
+                height={CELL}
+                fill="none"
+                stroke="#1e3a8a"
+                strokeWidth="2"
+                className="pointer-events-none"
+              />
+            );
+          })}
+          {HEIGHTS.map((rowHeights, row) =>
+            rowHeights.map((_, col) => {
+              const isCurrent = frame?.current?.[0] === row && frame?.current?.[1] === col;
+              const isSelected = selected?.[0] === row && selected?.[1] === col;
+              if (!isCurrent && !isSelected) return null;
+              const { x, y } = tileOrigin(row, col);
+              return (
+                <rect
+                  key={`mark-${row}-${col}`}
+                  x={x}
+                  y={y}
+                  width={CELL}
+                  height={CELL}
+                  fill="none"
+                  stroke="#1e3a8a"
+                  strokeWidth="2"
+                  className="pointer-events-none"
+                />
+              );
+            }),
+          )}
+        </svg>
 
         <div className="mt-4 flex w-[4.75rem] flex-col items-stretch sm:absolute sm:top-1/2 sm:right-3 sm:mt-0 sm:-translate-y-1/2">
           <span className="mb-1 text-center text-[10px] font-medium text-neutral-400">

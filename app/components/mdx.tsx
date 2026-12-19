@@ -104,6 +104,7 @@ import FindMissingPositiveVisualizer from './find-missing-positive-visualizer';
 import FindMissingPositivePlaceVisualizer from './find-missing-positive-place-visualizer';
 import PacificAtlanticWaterFlow from './pacific-atlantic-water-flow';
 import PacificAtlanticTraversal from './pacific-atlantic-traversal';
+import PacificAtlanticWaterFlowCodeVisualizer from './pacific-atlantic-water-flow-code-visualizer';
 import KruskalCodeVisualizer from './kruskal-code-visualizer';
 import PrimCodeVisualizer from './prim-code-visualizer';
 import KruskalCycleCheckFigure from './kruskal-cycle-check-figure';
@@ -478,6 +479,7 @@ let components = {
   FindMissingPositivePlaceVisualizer: FindMissingPositivePlaceVisualizer,
   PacificAtlanticWaterFlow: PacificAtlanticWaterFlow,
   PacificAtlanticTraversal: PacificAtlanticTraversal,
+  PacificAtlanticWaterFlowCodeVisualizer: PacificAtlanticWaterFlowCodeVisualizer,
   KruskalCodeVisualizer: KruskalCodeVisualizer,
   PrimCodeVisualizer: PrimCodeVisualizer,
   KruskalCycleCheckFigure: KruskalCycleCheckFigure,
