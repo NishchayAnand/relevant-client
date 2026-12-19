@@ -46,6 +46,112 @@ the oceans.
 
 ### Brute Force Approach
 
+Iterate over every cell in the matrix and perform DFS to explore all adjacent cells 
+whose heights are less than or equal to the current cell.
+
+For each DFS traversal, maintain two boolean flags to track whether we have reached 
+boundaries connected to the Pacific and Atlantic oceans, respectively. 
+
+If both the oceans are reachable from a cell, add its coordinates to the result.
+
+#### Implementation
+
+```java
+class Solution {
+
+    int[][] directions = {
+        {-1, 0}, // down
+        {1, 0},  // up
+        {0, -1}, // left
+        {0, 1}   // right
+    };
+
+    public List<List<Integer>> pacificAtlantic(int[][] heights) {
+
+        List<List<Integer>> result = new ArrayList<>();
+
+        int m = heights.length;
+        int n = heights[0].length;
+
+        // Iterate over each cell.
+        for (int i = 0; i < m; i++) {
+            for (int j = 0; j < n; j++) {
+
+                // Maintain visited cells for the current DFS.
+                boolean[][] visited = new boolean[m][n];
+                
+                // Track reachability to both oceans.
+                boolean[] oceans = new boolean[2];
+
+                dfs(i, j, heights, visited, oceans);
+
+                // Add cell if both oceans are reachable.
+                if (oceans[0] && oceans[1]) {
+                    result.add(Arrays.asList(i, j));
+                }
+            }
+        }
+
+        return result;
+
+    }
+
+    private void dfs(
+        int r,
+        int c,
+        int[][] heights,
+        boolean[][] visited,
+        boolean[] oceans
+    ) {
+
+        int m = heights.length;
+        int n = heights[0].length;
+
+        // Check Pacific boundary (top or left).
+        if (r == 0 || c == 0) {
+            oceans[0] = true;
+        }
+
+        // Check Atlantic boundary (bottom or right).
+        if (r == m - 1 || c == n - 1) {
+            oceans[1] = true;
+        }
+
+        // Base Condition: Stop if both oceans are reachable.
+        if (oceans[0] && oceans[1]) {
+            return;
+        }
+
+        // Recursive Steps:
+        visited[r][c] = true;
+
+        // Explore all four adjacent directions.
+        for (int[] dir : directions) {
+
+            int nr = r + dir[0];
+            int nc = c + dir[1];
+
+            // Check matrix boundaries
+            if (nr < 0 || nr >= m || nc < 0 || nc >= n) {
+                continue;
+            }
+
+            // Skip already visited cells.
+            if (visited[nr][nc]) {
+                continue;
+            }
+
+            // Water flows from higher to lower 
+            // or equal elevation.
+            if (heights[nr][nc] <= heights[r][c]) {
+                dfs(nr, nc, heights, visited, oceans);
+            }
+        }
+
+    }
+}
+```
+
 
 
 
