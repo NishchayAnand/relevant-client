@@ -134,15 +134,16 @@ function buildTrace(
   mode: Mode,
   keptPacific: string[],
   keptAtlantic: string[],
+  keptOrder: Record<string, number>,
 ): Frame[] {
   const [startRow, startCol] = start;
   const oceans = oceansFor(startRow, startCol);
   const visited = new Set<string>([keyOf(startRow, startCol)]);
-  const order: Record<string, number> = {};
+  const order: Record<string, number> = { ...keptOrder };
   const frontier: Cell[] = [[startRow, startCol]];
   const reach = new Set<string>();
   const frames: Frame[] = [];
-  let seen = 0;
+  let seen = Math.max(0, ...Object.values(keptOrder));
   const label = mode === "dfs" ? "DFS" : "BFS";
   const name = oceanPhrase(oceans);
 
@@ -166,6 +167,14 @@ function buildTrace(
     });
   };
 
+  const markVisit = (key: string) => {
+    if (order[key] == null) {
+      seen += 1;
+      order[key] = seen;
+    }
+    reach.add(key);
+  };
+
   snap(
     null,
     `${label} starts from edge cell (${startRow}, ${startCol}), which touches ${name}. Reverse search climbs to equal or higher neighbors.`,
@@ -175,10 +184,8 @@ function buildTrace(
     while (frontier.length > 0) {
       const [row, col] = frontier[frontier.length - 1];
       const key = keyOf(row, col);
-      if (order[key] == null) {
-        seen += 1;
-        order[key] = seen;
-        reach.add(key);
+      if (!reach.has(key)) {
+        markVisit(key);
         snap(
           [row, col],
           `DFS visits (${row}, ${col}), height ${HEIGHTS[row][col]}. Water can flow from here to ${name}.`,
@@ -205,9 +212,7 @@ function buildTrace(
     while (frontier.length > 0) {
       const [row, col] = frontier.shift()!;
       const key = keyOf(row, col);
-      seen += 1;
-      order[key] = seen;
-      reach.add(key);
+      markVisit(key);
 
       const discovered = uphillNeighbors(row, col, visited);
       for (const [nextRow, nextCol] of discovered) visited.add(keyOf(nextRow, nextCol));
@@ -295,11 +300,12 @@ export default function PacificAtlanticReverseTraversal() {
   const [step, setStep] = useState(0);
   const [pacificReach, setPacificReach] = useState<string[]>([]);
   const [atlanticReach, setAtlanticReach] = useState<string[]>([]);
+  const [visitOrder, setVisitOrder] = useState<Record<string, number>>({});
 
   const frames = useMemo(() => {
     if (!selected) return [];
-    return buildTrace(selected, mode, pacificReach, atlanticReach);
-  }, [selected, mode, pacificReach, atlanticReach]);
+    return buildTrace(selected, mode, pacificReach, atlanticReach, visitOrder);
+  }, [selected, mode, pacificReach, atlanticReach, visitOrder]);
 
   const frame = frames[step] ?? null;
   const last = Math.max(0, frames.length - 1);
@@ -309,9 +315,10 @@ export default function PacificAtlanticReverseTraversal() {
 
   function choose(row: number, col: number) {
     if (!isEdge(row, col)) return;
-    if (frame && step === last) {
+    if (frame) {
       setPacificReach(frame.pacificReach);
       setAtlanticReach(frame.atlanticReach);
+      setVisitOrder(frame.order);
     }
     setSelected([row, col]);
     setStep(0);
@@ -324,6 +331,7 @@ export default function PacificAtlanticReverseTraversal() {
     setStep(0);
     setPacificReach([]);
     setAtlanticReach([]);
+    setVisitOrder({});
   }
 
   function reset() {
@@ -332,6 +340,7 @@ export default function PacificAtlanticReverseTraversal() {
     setStep(0);
     setPacificReach([]);
     setAtlanticReach([]);
+    setVisitOrder({});
   }
 
   function stepForward() {
@@ -344,6 +353,7 @@ export default function PacificAtlanticReverseTraversal() {
 
   const shownPacific = frame?.pacificReach ?? pacificReach;
   const shownAtlantic = frame?.atlanticReach ?? atlanticReach;
+  const shownOrder = frame?.order ?? visitOrder;
   const pacificSet = new Set(shownPacific);
   const atlanticSet = new Set(shownAtlantic);
   const waiting = new Set((frame?.frontier ?? []).map(([row, col]) => keyOf(row, col)));
@@ -507,7 +517,7 @@ export default function PacificAtlanticReverseTraversal() {
                     stroke = waitLook.stroke;
                     color = waitLook.text;
                   }
-                  if (isCurrent || isSelected) stroke = "#1e3a8a";
+                  if ((isCurrent || isSelected) && !inPacific && !inAtlantic) stroke = "#1e3a8a";
                   return (
                     <g
                       key={key}
@@ -553,7 +563,7 @@ export default function PacificAtlanticReverseTraversal() {
                       >
                         {height}
                       </text>
-                      {frame?.order[key] ? (
+                      {shownOrder[key] ? (
                         <text
                           x={x + CELL - 8}
                           y={y + 11}
@@ -564,7 +574,7 @@ export default function PacificAtlanticReverseTraversal() {
                           textAnchor="middle"
                           className="pointer-events-none"
                         >
-                          {frame.order[key]}
+                          {shownOrder[key]}
                         </text>
                       ) : null}
                     </g>
