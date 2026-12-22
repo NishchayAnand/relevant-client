@@ -104,6 +104,7 @@ import FindMissingPositiveVisualizer from './find-missing-positive-visualizer';
 import FindMissingPositivePlaceVisualizer from './find-missing-positive-place-visualizer';
 import PacificAtlanticWaterFlow from './pacific-atlantic-water-flow';
 import PacificAtlanticTraversal from './pacific-atlantic-traversal';
+import PacificAtlanticReverseTraversal from './pacific-atlantic-reverse-traversal';
 import PacificAtlanticWaterFlowCodeVisualizer from './pacific-atlantic-water-flow-code-visualizer';
 import KruskalCodeVisualizer from './kruskal-code-visualizer';
 import PrimCodeVisualizer from './prim-code-visualizer';
@@ -132,6 +133,7 @@ import LongestRepeatingCharacterReplacementSlidingWindowVisualizer from './longe
 import PermutationInStringBruteVisualizer from './permutation-in-string-brute-visualizer';
 import PermutationInStringSlidingWindowVisualizer from './permutation-in-string-sliding-window-visualizer';
 import { Mermaid } from './mermaid';
+import { FitTable } from './fit-table';
 import { CopyCodeButton } from './copy-code-button';
 import { CodeOutput } from './code-output';
 import { CodeSamples } from './code-samples';
@@ -479,6 +481,7 @@ let components = {
   FindMissingPositivePlaceVisualizer: FindMissingPositivePlaceVisualizer,
   PacificAtlanticWaterFlow: PacificAtlanticWaterFlow,
   PacificAtlanticTraversal: PacificAtlanticTraversal,
+  PacificAtlanticReverseTraversal: PacificAtlanticReverseTraversal,
   PacificAtlanticWaterFlowCodeVisualizer: PacificAtlanticWaterFlowCodeVisualizer,
   KruskalCodeVisualizer: KruskalCodeVisualizer,
   PrimCodeVisualizer: PrimCodeVisualizer,
@@ -517,6 +520,7 @@ let components = {
   pre: Pre,
   code: Code,
   Table,
+  FitTable,
   table: (props: React.TableHTMLAttributes<HTMLTableElement>) => (
     <table
       className="my-8 mx-auto w-full border border-collapse border-gray-200 rounded-lg overflow-hidden text-sm"

@@ -61,38 +61,55 @@ oceans are reachable from a cell, add its coordinates to the result.
 
 Let's break down the time complexity by analysing the different steps performed by the algorithm.
 
-<div className="my-4 w-full max-w-full [&_table]:my-0 [&_table]:!table [&_table]:w-full [&_table]:!max-w-full [&_table]:table-fixed [&_table]:!whitespace-normal [&_th]:whitespace-normal [&_th]:px-2 [&_td]:whitespace-normal [&_td]:px-2 [&_td]:align-top [&_th:nth-child(1)]:w-[28%] [&_th:nth-child(2)]:w-[40%] [&_th:nth-child(3)]:w-[32%]">
+<FitTable widths="28,40,32">
 
-| Operation | Explanation | Time Complexity |
+| Operation | Explanation | Complexity |
 |---|---|---|
 | Iterate over every cell | Two nested loops traverse the entire matrix, giving us `m x n` starting cells. | `O(m x n)` |
 | Perform DFS from each cell | For every starting cell, DFS explores reachable neighbours. In the worst case, it can visit all `m x n` cells. | `O(m x n)` per DFS |
 
-</div>
+</FitTable>
 
-Since we perform a DFS traversal from each of the m x n cells, the overall time complexity is `O(m x n) x O(m x n) = O(m² x n²)`.
+Since we perform a DFS traversal from each of the (m x n) cells, the overall time complexity is `O(m x n) x O(m x n) = O(m² x n²)`.
 
 #### Space Complexity
 
 Let's break down the space complexity by analysing the additional memory used by the algorithm.
 
-<div className="my-4 w-full max-w-full [&_table]:my-0 [&_table]:!table [&_table]:w-full [&_table]:!max-w-full [&_table]:table-fixed [&_table]:!whitespace-normal [&_th]:whitespace-normal [&_th]:px-2 [&_td]:whitespace-normal [&_td]:px-2 [&_td]:align-top [&_th:nth-child(1)]:w-[28%] [&_th:nth-child(2)]:w-[40%] [&_th:nth-child(3)]:w-[32%]">
+<FitTable widths="28,40,32">
 
-| Operation | Explanation | Space Complexity |
+| Operation | Explanation | Complexity |
 |---|---|---|
 | Visited matrix | For every starting cell, DFS uses a `boolean[m][n]` matrix to track visited cells. | `O(m x n)` |
 | Recursive DFS stack | In the worst case, DFS can visit all `m x n` cells before returning, so the recursion stack can grow to `m x n` frames. | `O(m x n)` |
 | Auxiliary variables | The oceans boolean array and direction array use a constant amount of extra memory. | `O(1)` |
 
-</div>
+</FitTable>
 
-Therefore, the overall auxiliary space complexity is `O(m x n) + O(m x n) + O(1) = O(m x n)`.
+Therefore, the overall space complexity is `O(m x n) + O(m x n) + O(1) = O(m x n)`.
 
 ---
 
 ### Key Observations
 
+Instead of performing DFS from every cell, we can reverse the direction of traversal and start DFS 
+from the boundary cells to identify all the cells from which water can flow to the respective ocean.
+
+We essentially need to find all the cells that are reachable from the ocean boundaries. Since water 
+normally flows from higher to lower or equal elevations, during reverse traversal, we move from a cell 
+to its adjacent neighbours whose heights are greater than or equal to the current cell.
+
+<PacificAtlanticReverseTraversal />
+
 ---
+
+### Optimized Approach 
+
+We perform two independent DFS traversals, one starting from the Pacific boundaries (top and left edges) and 
+another from the Atlantic boundaries (bottom and right edges).
+
+Finally, we find the intersection of the two sets of reachable cells. These are the cells from which water can 
+flow to both oceans.
 
 
 
